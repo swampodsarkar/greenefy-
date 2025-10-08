@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Greenefy - Green Mining</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- UI Enhancement Libraries -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  
+  <style>
+    :root {
+      --primary: #4ade80;
+      --primary-dark: #22c55e;
+      --secondary: #10b981;
+      --dark: #0f172a;
+      --darker: #0b1120;
+      --light: #f1f5f9;
+      --gray: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --blue: #3b82f6;
+    }
+    
+    * { 
+      box-sizing: border-box; 
+      font-family: 'Poppins', sans-serif; 
+    }
+    
+    body { 
+      background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%); 
+      color: var(--light); 
+      margin: 0; 
+      min-height: 100vh; 
+      display: flex;
+      flex-direction: column;
+      overflow: hidden; /* Prevent body scroll */
+    }
+    
+    /* Main content area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+      padding: 0 1rem; /* Horizontal padding for content */
+      padding-top: 60px; /* Space for fixed app-header */
+    }
+    
+    /* Ensure content sections don't overflow */
+    .content-section {
+      animation: fadeIn 0.3s ease-in-out;
+      padding-bottom: 1rem; /* Add some bottom padding */
+      min-height: calc(100vh - 130px); /* Ensure minimum height */
+    }
+    
+    /* Padding for fixed bottom mobile navigation */
+    @media (max-width: 900px) {
+      main {
+        padding-bottom: calc(75px + env(safe-area-inset-bottom)); 
+      }
+    }
+    
+    .action-btn { 
+      background: var(--primary); 
+      border: none; 
+      color: #000; 
+      padding: 12px 20px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.3s ease;
+      border-radius: 12px;
+      font-size: 16px;
+      box-shadow: 0 4px 15px rgba(74, 222, 128, 0.2);
+    }
+    
+    .action-btn:active {
+      transform: scale(0.98);
+      box-shadow: none;
+    }
+    
+    .form-control, .form-select { 
+      background: rgba(30, 41, 59, 0.7); 
+      border: 1px solid rgba(100, 116, 139, 0.3); 
+      color: var(--light); 
+      padding: 14px 16px; 
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2);
+    }
+    
+    .nav-link-custom { 
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    
+    .nav-link-custom.active { 
+      background: var(--primary); 
+      color: #000; 
+      font-weight: 600;
+    }
+    
+    .nav-link-custom:hover {
+      background: rgba(74, 222, 128, 0.1);
+      transform: translateX(4px);
+    }
+    
+    #green-balance.updating { 
+      transform: scale(1.05); 
+      color: #ffffff; 
+      text-shadow: 0 0 16px rgba(74, 222, 128, 0.7); 
+    }
+    
+    .card {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      border: 1px solid rgba(100, 116, 139, 0.2);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      overflow: hidden; /* Prevent content overflow */
+    }
+    
+    /* Ensure cards don't exceed container width */
+    @media (max-width: 768px) {
+      .card {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(74, 222, 128, 0.2);
+    }
+    
+    .stats-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .balance-card {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.15) 0%, rgba(74, 222, 128, 0.05) 100%);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+    
+    .mining-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    }
+    
+    .stop-btn {
+      background: linear-gradient(135deg, var(--danger) 0%, #b91c1c 100%);
+    }
+    
+    .stop-btn:hover {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Mining animation */
+    .mining-animation {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0.6; transform: scale(1); }
+    }
+    
+    /* Level progress */
+    .level-progress {
+      height: 8px;
+      background: rgba(100, 116, 139, 0.3);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .level-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 4px;
+    }
+    
+    /* Stats cards */
+    .stat-card {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(100, 116, 139, 0.2);
+    }
+    
+    /* Responsive grid adjustments */
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    
+    /* Ensure grid items don't overflow */
+    .grid > * {
+      min-width: 0; /* Allow items to shrink */
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+        .sidebar { display: none !important; }
+        .app-wrap { flex-direction: column; }
+        .mobile-nav {
+          display: flex !important;
+        }
+    }
+    
+    /* Mobile-specific adjustments */
+    @media (max-width: 768px) {
+      .grid {
+        gap: 0.75rem;
+      }
+      
+      .grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      
+      .grid-cols-3 {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+      
+      .grid-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .grid-cols-2 {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+      
+      .grid-cols-4 {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+    }
+    
+
+    
+    .mobile-nav {
+      display: flex !important; /* Always show for app look */
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(100, 116, 139, 0.2);
+      padding: 8px 0;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+      z-index: 100;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.3);
+      justify-content: space-around;
+      align-items: center;
+    }
+    
+    /* Ensure main content has proper padding on mobile to avoid overlap */
+    @media (max-width: 768px) {
+      main {
+        padding-bottom: calc(70px + env(safe-area-inset-bottom));
+      }
+    }
+    
+    .mobile-nav .nav-link-custom {
+      min-width: 60px;
+      padding: 8px 4px !important;
+      margin: 0 2px;
+      border-radius: 8px;
+      color: var(--gray);
+    }
+    
+    .mobile-nav .nav-link-custom.active { 
+      background: var(--primary); 
+      color: #000; 
+      font-weight: 600;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+    }
+    
+    /* Mobile App Header (Fixed Top) */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+      height: 60px;
+      padding: 0 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .content-section {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Mobile card adjustments */
+    @media (max-width: 640px) {
+      .card {
+        border-radius: 12px;
+      }
+      
+      .action-btn {
+        border-radius: 10px;
+      }
+      
+      h3 {
+        font-size: 1.125rem; /* text-lg */
+      }
+      
+      h4 {
+        font-size: 1rem; /* text-base */
+      }
+    }
+    
+    /* Splash screen */
+    #splash-screen {
+      transition: opacity 0.5s ease-out;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    #splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    
+    /* KYC badge */
+    .kyc-badge {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #c084fc;
+    }
+  </style>
+  
+  <!-- Firebase SDK Imports -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, set, update, onValue, push, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAjMuTTJtsvr5i9xAqzQuULciJrEkUCtgg",
+      authDomain: "sheba-khujun.firebaseapp.com",
+      databaseURL: "https://sheba-khujun-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "sheba-khujun",
+      storageBucket: "sheba-khujun.firebasestorage.app",
+      messagingSenderId: "596961253953",
+      appId: "1:596961253953:web:370090c78cca43cdc9c4c0",
+      measurementId: "G-KTFBTHVRXG"
+    };
+
+    // Initialize Firebase
+    console.log("Initializing Firebase with config:", firebaseConfig);
+    const app = initializeApp(firebaseConfig);
+    console.log("Firebase app initialized:", app);
+    const auth = getAuth(app);
+    console.log("Firebase auth initialized:", auth);
+    const db = getDatabase(app);
+    console.log("Firebase database initialized:", db);
+    
+    // Test Firebase connection
+    try {
+        const testRef = ref(db, '.info/connected');
+        onValue(testRef, (snap) => {
+            const connected = snap.val();
+            if (connected === true) {
+                console.log("Firebase database connection successful");
+            } else {
+                console.log("Firebase database connection status:", connected);
+                // This might be null initially, which is normal
+                if (connected === null) {
+                    console.log("Firebase database connection is initializing");
+                } else {
+                    console.log("Firebase database connection failed");
+                }
+            }
+        });
+    } catch (error) {
+        console.error("Firebase connection test failed:", error);
+    }
+    
+    // --- STATE ---
+    let currentUser = null;
+    let miningInterval = null;
+    let sessionMined = 0;
+    let MINING_RATE_PER_SECOND = 0.0002;
+    const MINING_SAVE_INTERVAL_MS = 5000; // Save every 5 seconds
+    let lastSaveTimestamp = Date.now();
+    let todayMined = 0;
+    let userLevel = 0;
+    let userXP = 0;
+    let kycStatus = "Not Verified";
+    let unreadNotifications = 0;
+    
+    // --- DOM NODES ---
+    const getEl = (id) => document.getElementById(id);
+    const nodes = {
+        authSection: getEl('auth-section'),
+        appSection: getEl('app-section'),
+        loginForm: getEl('login-form'),
+        registerForm: getEl('register-form'),
+        showRegister: getEl('show-register'),
+        showLogin: getEl('show-login'),
+        authError: getEl('auth-error'),
+        registerError: getEl('register-error'),
+        navLinks: document.querySelectorAll('.nav-link-custom'),
+        sections: document.querySelectorAll('.content-section'),
+        displayUsername: getEl('display-username'),
+        displayEmail: getEl('display-email'),
+        logoutBtn: getEl('logout-btn'),
+        pageTitle: getEl('page-title'),
+        greenBalanceEl: getEl('green-balance'),
+        sessionMinedEl: getEl('session-mined'),
+        todayMinedEl: getEl('today-mined'),
+        transactionHistoryEl: getEl('transaction-history'),
+        txCountEl: getEl('tx-count'),
+        registerUsername: getEl('register-username'),
+        miningAnimation: getEl('mining-animation'),
+        miningIcon: getEl('mining-icon'),
+        userLevelEl: getEl('user-level'),
+        userXPEl: getEl('user-xp'),
+        levelProgressEl: getEl('level-progress'),
+        kycStatusEl: getEl('kyc-status'),
+        totalUsersEl: getEl('total-users'),
+        totalPostsEl: getEl('total-posts'),
+        totalDistributedEl: getEl('total-distributed')
+    };
+    
+    // --- DATA UTILS ---
+    function initializeNewUserData(uid, email, username, referredBy = null) {
+        const userData = {
+            uid: uid,
+            email: email,
+            username: username || 'User',
+            balance: 0.000000,
+            todayMined: 0.000000,
+            totalMined: 0.000000,
+            level: 0,
+            xp: 0,
+            lastLogin: Date.now(),
+            transactions: [],
+            miningStartTime: null,
+            kycStatus: "Not Verified",
+            referralCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+            referredBy: referredBy || null,
+            dailyQuests: {
+                date: new Date().toISOString().split('T')[0],
+                mineFor30Minutes: false,
+                shareOnSocial: false,
+                referFriend: false,
+                completeKYC: false
+            }
+        };
+        
+        // If user was referred, give them 5 GREEN coins
+        if (referredBy) {
+            userData.balance = 5.000000;
+            userData.transactions = [`Received 5 GREEN coins for using referral code`];
+        }
+        
+        return userData;
+    }
+    
+    // Function to update leaderboard
+    function updateLeaderboard() {
+        const leaderboardRef = ref(db, 'users');
+        onValue(leaderboardRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                // Convert to array and sort by balance
+                const users = Object.keys(data).map(key => ({
+                    id: key,
+                    ...data[key]
+                })).filter(user => user.balance > 0)
+                  .sort((a, b) => (b.balance || 0) - (a.balance || 0))
+                  .slice(0, 10); // Top 10 users
+                
+                // Update leaderboard UI
+                const leaderboardEl = getEl('leaderboard-list');
+                if (leaderboardEl) {
+                    leaderboardEl.innerHTML = '';
+                    
+                    if (users.length === 0) {
+                        leaderboardEl.innerHTML = '<div class="text-center py-4 text-gray-500">No users found</div>';
+                        return;
+                    }
+                    
+                    users.forEach((user, index) => {
+                        const position = index + 1;
+                        let positionClass = '';
+                        let positionIcon = '';
+                        
+                        if (position === 1) {
+                            positionClass = 'bg-amber-500 text-white';
+                            positionIcon = '🏆';
+                        } else if (position === 2) {
+                            positionClass = 'bg-gray-600 text-white';
+                            positionIcon = '🥈';
+                        } else if (position === 3) {
+                            positionClass = 'bg-amber-800 text-white';
+                            positionIcon = '🥉';
+                        } else {
+                            positionClass = 'bg-gray-800 text-white';
+                        }
+                        
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center p-3 border-b border-gray-800';
+                        li.innerHTML = `
+                            <div class="w-8 h-8 rounded-full ${positionClass} flex items-center justify-center text-white font-bold mr-3">
+                                ${position <= 3 ? positionIcon : position}
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-bold">${user.username || 'Anonymous'}</div>
+                                <div class="text-sm text-gray-400">${parseFloat(user.balance || 0).toFixed(6)} GREEN</div>
+                            </div>
+                        `;
+                        leaderboardEl.appendChild(li);
+                    });
+                }
+            }
+        }, { onlyOnce: true }); // Only load once when leaderboard is shown
+    }
+    
+    // Function to give referral bonus to the referrer
+    async function giveReferralBonus(referrerId) {
+        const referrerRef = ref(db, `users/${referrerId}`);
+        const referrerSnapshot = await get(referrerRef);
+        
+        if (referrerSnapshot.exists()) {
+            const referrerData = referrerSnapshot.val();
+            const newBalance = (parseFloat(referrerData.balance || 0) + 5.000000);
+            
+            await update(referrerRef, {
+                balance: newBalance,
+                transactions: [...(referrerData.transactions || []), 
+                    `Received 5 GREEN coins for referring a new user at ${new Date().toLocaleString()}`]
+            });
+        }
+    }
+    
+    // --- MINING LOGIC ---
+    function startMining() {
+        if (miningInterval) clearInterval(miningInterval);
+        sessionMined = 0;
+        
+        const miningAnimation = getEl('mining-animation');
+        const miningIcon = getEl('mining-icon');
+        
+        if (miningAnimation) {
+            miningAnimation.classList.remove('hidden');
+        }
+        if (miningIcon) {
+            miningIcon.classList.add('bx-spin');
+        }
+        
+        // Set mining start time
+        const now = Date.now();
+        if (!currentUser.miningStartTime) {
+            currentUser.miningStartTime = now;
+            update(ref(db, `users/${currentUser.uid}`), {
+                miningStartTime: currentUser.miningStartTime
+            });
+        }
+        
+        // Check if mining has been running for more than 24 hours
+        const miningDuration = now - currentUser.miningStartTime;
+        const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+        
+        if (miningDuration >= twentyFourHours) {
+            // Auto-stop mining after 24 hours
+            stopMining();
+            alert("Mining has been automatically stopped after 24 hours. Please start mining again to continue.");
+            return;
+        }
+        
+        miningInterval = setInterval(async () => {
+            if (!currentUser) {
+                clearInterval(miningInterval);
+                return;
+            }
+            
+            // Check if 24 hours have passed since mining started
+            const currentTime = Date.now();
+            const currentMiningDuration = currentTime - currentUser.miningStartTime;
+            
+            if (currentMiningDuration >= twentyFourHours) {
+                // Auto-stop mining after 24 hours
+                stopMining();
+                alert("Mining has been automatically stopped after 24 hours. Please start mining again to continue.");
+                return;
+            }
+            
+            const gained = MINING_RATE_PER_SECOND;
+            sessionMined += gained;
+            todayMined += gained;
+            currentUser.todayMined = (parseFloat(currentUser.todayMined || 0) + gained);
+            currentUser.totalMined = (parseFloat(currentUser.totalMined || 0) + gained);
+            
+            // Update balance
+            currentUser.balance = (parseFloat(currentUser.balance || 0) + gained);
+            
+            // Add XP for mining (1 XP per 10 seconds of mining)
+            if (Math.floor(sessionMined / MINING_RATE_PER_SECOND) % 10 === 0) {
+                currentUser.xp = (parseInt(currentUser.xp || 0) + 1);
+            }
+            
+            // Update UI
+            updateAppUI();
+            
+            // Save to database every 5 seconds
+            if (Date.now() - lastSaveTimestamp >= MINING_SAVE_INTERVAL_MS) {
+                await update(ref(db, `users/${currentUser.uid}`), {
+                    balance: currentUser.balance,
+                    todayMined: currentUser.todayMined,
+                    totalMined: currentUser.totalMined,
+                    xp: currentUser.xp,
+                    lastLogin: Date.now()
+                }).catch(console.error);
+                lastSaveTimestamp = Date.now();
+                
+                // Add transaction record
+                const timestamp = new Date().toLocaleString();
+                const transaction = `Mined ${gained.toFixed(6)} GREEN at ${timestamp}`;
+                
+                if (!currentUser.transactions) currentUser.transactions = [];
+                currentUser.transactions.unshift(transaction);
+                
+                // Keep only last 20 transactions
+                if (currentUser.transactions.length > 20) {
+                    currentUser.transactions = currentUser.transactions.slice(0, 20);
+                }
+                
+                await update(ref(db, `users/${currentUser.uid}/transactions`), currentUser.transactions);
+            }
+        }, 1000);
+        
+        const statusText = getEl('status-text');
+        const btnStartMining = getEl('btn-start-mining');
+        const btnStopMining = getEl('btn-stop-mining');
+        
+        if (statusText) {
+            statusText.innerHTML = '<span class="flex items-center"><i class="bx bx-check-circle mr-2 text-green-500"></i> Mining Active</span>';
+        }
+        if (btnStartMining) {
+            btnStartMining.classList.add('hidden');
+        }
+        if (btnStopMining) {
+            btnStopMining.classList.remove('hidden');
+        }
+    }
+    
+    function stopMining() {
+        if (miningInterval) {
+            clearInterval(miningInterval);
+            miningInterval = null;
+        }
+        const miningAnimation = getEl('mining-animation');
+        const miningIcon = getEl('mining-icon');
+        const statusText = getEl('status-text');
+        const btnStartMining = getEl('btn-start-mining');
+        const btnStopMining = getEl('btn-stop-mining');
+        
+        if (miningAnimation) {
+            miningAnimation.classList.add('hidden');
+        }
+        if (miningIcon) {
+            miningIcon.classList.remove('bx-spin');
+        }
+        if (statusText) {
+            statusText.innerHTML = '<span class="flex items-center"><i class="bx bx-x-circle mr-2 text-red-500"></i> Mining Stopped</span>';
+        }
+        if (btnStartMining) {
+            btnStartMining.classList.remove('hidden');
+        }
+        if (btnStopMining) {
+            btnStopMining.classList.add('hidden');
+        }
+        
+        // Reset mining start time when stopped
+        if (currentUser) {
+            currentUser.miningStartTime = null;
+            update(ref(db, `users/${currentUser.uid}`), {
+                miningStartTime: null
+            });
+        }
+    }
+    
+    // --- UI RENDERING ---
+    function updateAppUI() {
+        if (!currentUser) return;
+        
+        // Check if user is banned
+        if (currentUser.banned) {
+            showBanScreen();
+            return;
+        }
+        
+        nodes.greenBalanceEl.classList.add('updating');
+        setTimeout(() => nodes.greenBalanceEl.classList.remove('updating'), 300);
+
+        const balanceFormatted = parseFloat(currentUser.balance || 0).toFixed(6);
+        nodes.greenBalanceEl.textContent = `${balanceFormatted}`;
+        nodes.sessionMinedEl.textContent = sessionMined.toFixed(6);
+        nodes.todayMinedEl.textContent = (currentUser.todayMined || 0).toFixed(6);
+        nodes.displayUsername.textContent = currentUser.username || 'User';
+        nodes.displayEmail.textContent = currentUser.email || '';
+        
+        // Calculate level based on 2000 XP per level
+        const level = Math.floor((parseInt(currentUser.xp || 0)) / 2000);
+        nodes.userLevelEl.textContent = `Level ${level || 0}`;
+        nodes.userXPEl.textContent = `${currentUser.xp || 0} XP`;
+        nodes.kycStatusEl.textContent = currentUser.kycStatus || "Not Verified";
+        nodes.kycStatusEl.className = currentUser.kycStatus === "Verified" ? 
+            "kyc-badge px-2 py-1 rounded text-xs font-medium" : 
+            "bg-red-500/20 border border-red-500/30 text-red-400 px-2 py-1 rounded text-xs font-medium";
+        
+        // Update level progress (based on 2000 XP per level)
+        const xpInCurrentLevel = (parseInt(currentUser.xp || 0)) % 2000;
+        const progress = (xpInCurrentLevel / 2000) * 100;
+        nodes.levelProgressEl.style.width = `${progress}%`;
+        
+        // Update wallet balance display
+        const walletBalanceEl = getEl('wallet-balance-display');
+        if (walletBalanceEl) {
+            walletBalanceEl.textContent = `${balanceFormatted} GREEN`;
+        }
+        
+        // Update referral info in profile section
+        const referralCodeEl = getEl('referral-code');
+        if (referralCodeEl) {
+            referralCodeEl.textContent = currentUser.referralCode || "N/A";
+        }
+        
+        // Update referral info in referral section
+        const referralCodeReferralEl = getEl('referral-code-referral');
+        if (referralCodeReferralEl) {
+            referralCodeReferralEl.textContent = currentUser.referralCode || "N/A";
+        }
+        
+        // Update profile info
+        const profileUsernameEl = getEl('profile-username');
+        if (profileUsernameEl) {
+            profileUsernameEl.textContent = currentUser.username || "N/A";
+        }
+        
+        const profileEmailEl = getEl('profile-email');
+        if (profileEmailEl) {
+            profileEmailEl.textContent = currentUser.email || "N/A";
+        }
+        
+        // Update profile level and XP
+        const profileLevelEl = getEl('profile-level');
+        if (profileLevelEl) {
+            const level = Math.floor((parseInt(currentUser.xp || 0)) / 2000);
+            profileLevelEl.textContent = `Level ${level || 0}`;
+        }
+        
+        const profileXpEl = getEl('profile-xp');
+        if (profileXpEl) {
+            profileXpEl.textContent = `${currentUser.xp || 0} XP (2000 XP per level)`;
+        }
+        
+        // Update mining rate display
+        const miningRateEl = getEl('mining-rate-display');
+        if (miningRateEl) {
+            miningRateEl.textContent = MINING_RATE_PER_SECOND.toFixed(6);
+        }
+        
+        // Update level section
+        const levelDisplayEl = getEl('level-display');
+        if (levelDisplayEl) {
+            const level = Math.floor((parseInt(currentUser.xp || 0)) / 2000);
+            levelDisplayEl.textContent = `Level ${level || 0}`;
+        }
+        
+        const xpCurrentEl = getEl('xp-current');
+        if (xpCurrentEl) {
+            const xpInCurrentLevel = (parseInt(currentUser.xp || 0)) % 2000;
+            xpCurrentEl.textContent = xpInCurrentLevel;
+        }
+        
+        const levelProgressFullEl = getEl('level-progress-full');
+        if (levelProgressFullEl) {
+            const xpInCurrentLevel = (parseInt(currentUser.xp || 0)) % 2000;
+            const progress = (xpInCurrentLevel / 2000) * 100;
+            levelProgressFullEl.style.width = `${progress}%`;
+        }
+        
+        const currentXpDisplayEl = getEl('current-xp-display');
+        if (currentXpDisplayEl) {
+            currentXpDisplayEl.textContent = `${currentUser.xp || 0} XP`;
+        }
+        
+        const totalLevelsDisplayEl = getEl('total-levels-display');
+        if (totalLevelsDisplayEl) {
+            const level = Math.floor((parseInt(currentUser.xp || 0)) / 2000);
+            totalLevelsDisplayEl.textContent = level || 0;
+        }
+        
+        renderTransactions();
+        updateQuestUI();
+        updateNotificationUI();
+    }
+    
+    // Function to update notification UI
+    function updateNotificationUI() {
+        // Check for unread notifications
+        const mobileNotificationDot = getEl('mobile-notification-dot');
+        
+        if (unreadNotifications > 0) {
+            if (mobileNotificationDot) mobileNotificationDot.classList.remove('hidden');
+        } else {
+            if (mobileNotificationDot) mobileNotificationDot.classList.add('hidden');
+        }
+    }
+    
+    // Function to show notifications
+    function showNotifications() {
+        // Switch to notifications section
+        nodes.navLinks.forEach(n => n.classList.remove('active'));
+        document.querySelector('[data-target="notifications"]').classList.add('active');
+        nodes.sections.forEach(sec => sec.classList.add('hidden'));
+        const notificationsSection = getEl('notifications');
+        if (notificationsSection) notificationsSection.classList.remove('hidden');
+        
+        // Update page title
+        const titles = {
+            'dashboard': 'Dashboard',
+            'greening': 'Greening',
+            'wallet': 'Wallet',
+            'level': 'Level',
+            'quest': 'Quest',
+            'learn': 'Learn',
+            'referral': 'Referral',
+            'community': 'Community',
+            'leaderboard': 'Leaderboard',
+            'notifications': 'Notifications',
+            'profile': 'Profile',
+            'help': 'Help',
+            'kyc': 'KYC Verification'
+        };
+        const pageTitle = titles['notifications'] || 'Notifications';
+        if (nodes.pageTitle) nodes.pageTitle.textContent = pageTitle;
+        const mobilePageTitle = getEl('mobile-page-title');
+        if (mobilePageTitle) mobilePageTitle.textContent = pageTitle;
+        
+        // Get notifications from Firebase
+        const notificationListContainer = getEl('notification-list');
+        const noNotifications = getEl('no-notifications');
+        
+        // Clear existing notifications
+        if (notificationListContainer) notificationListContainer.innerHTML = '';
+        
+        // Get notifications from Firebase
+        const notificationsRef = ref(db, `userNotifications/${currentUser.uid}`);
+        onValue(notificationsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                const notifications = Object.keys(data)
+                    .map(key => ({ id: key, ...data[key] }))
+                    .sort((a, b) => b.timestamp - a.timestamp);
+                
+                if (notifications.length > 0) {
+                    if (noNotifications) noNotifications.classList.add('hidden');
+                    
+                    notifications.forEach(notification => {
+                        const notificationEl = document.createElement('div');
+                        notificationEl.className = `p-4 rounded-lg mb-3 ${notification.read ? 'bg-gray-800/50' : 'bg-green-500/20'}`;
+                        notificationEl.innerHTML = `
+                            <div class="flex justify-between">
+                                <h4 class="font-bold">${notification.title}</h4>
+                                <span class="text-xs text-gray-400">${new Date(notification.timestamp).toLocaleString()}</span>
+                            </div>
+                            <p class="text-sm mt-2">${notification.message}</p>
+                        `;
+                        if (notificationListContainer) notificationListContainer.appendChild(notificationEl);
+                        
+                        // Mark as read if it's unread
+                        if (!notification.read) {
+                            update(ref(db, `userNotifications/${currentUser.uid}/${notification.id}`), {
+                                read: true
+                            });
+                        }
+                    });
+                    
+                    // Reset unread count
+                    unreadNotifications = 0;
+                    updateNotificationUI();
+                } else {
+                    if (noNotifications) noNotifications.classList.remove('hidden');
+                }
+            } else {
+                if (noNotifications) noNotifications.classList.remove('hidden');
+            }
+        }, { onlyOnce: true });
+    }
+    
+
+    
+    // --- BAN SCREEN ---
+    function showBanScreen() {
+        // Hide app section
+        nodes.appSection.classList.add('hidden');
+        
+        // Create ban screen
+        const banScreen = document.createElement('div');
+        banScreen.id = 'ban-screen';
+        banScreen.className = 'fixed inset-0 bg-black flex items-center justify-center z-50';
+        banScreen.innerHTML = `
+            <div class="text-center p-8 max-w-md">
+                <div class="w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="bx bx-x-circle text-5xl text-red-500"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-red-500 mb-4">Account Banned</h2>
+                <p class="text-gray-300 mb-2">Your account has been banned for violating our terms of service.</p>
+                <p class="text-gray-400 mb-6">Reason: ${currentUser.banReason || 'No reason provided'}</p>
+                <div class="bg-gray-800/50 rounded-lg p-4 mb-6">
+                    <p class="text-sm text-gray-400">For assistance, contact our support team:</p>
+                    <p class="text-green-500 font-bold mt-2">supportgreenfy@gmail.com</p>
+                </div>
+                <button id="logout-banned-user" class="action-btn bg-gray-700 hover:bg-gray-600">
+                    <i class="bx bx-log-out mr-2"></i>Log Out
+                </button>
+            </div>
+        `;
+        
+        document.body.appendChild(banScreen);
+        
+        // Add event listener to logout button
+        getEl('logout-banned-user').addEventListener('click', () => {
+            signOut(auth).then(() => {
+                document.body.removeChild(banScreen);
+                showAuth();
+            }).catch(console.error);
+        });
+    }
+    
+    function renderTransactions() {
+        nodes.transactionHistoryEl.innerHTML = '';
+        const txs = currentUser.transactions || [];
+        if (txs.length === 0) {
+            nodes.transactionHistoryEl.innerHTML = '<li class="text-sm p-3 text-center" style="color:var(--gray);">No mining transactions yet</li>';
+            nodes.txCountEl.textContent = '0';
+            return;
+        }
+        
+        txs.slice(0, 10).forEach(tx => {
+            const li = document.createElement('li');
+            li.className = 'p-3 border-b border-gray-800 last:border-b-0';
+            li.innerHTML = `
+              <div class="flex items-center">
+                <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center mr-2 sm:mr-3">
+                  <i class="bx bx-plus text-green-500"></i>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium text-sm">Mining Reward</div>
+                  <div class="text-xs text-gray-400">${tx.split(' at ')[1]}</div>
+                </div>
+                <div class="font-bold text-green-500">+${tx.split(' ')[1]} GREEN</div>
+              </div>
+            `;
+            nodes.transactionHistoryEl.appendChild(li);
+        });
+        nodes.txCountEl.textContent = txs.length;
+    }
+    
+    // --- AUTH FLOW ---
+    function showApp() {
+        nodes.authSection.classList.add('hidden');
+        nodes.appSection.classList.remove('hidden');
+        
+        nodes.navLinks.forEach(n => n.classList.remove('active'));
+        document.querySelector('[data-target="dashboard"]').classList.add('active');
+        nodes.sections.forEach(sec => sec.classList.add('hidden'));
+        getEl('dashboard').classList.remove('hidden');
+        nodes.pageTitle.textContent = 'Dashboard';
+        
+        // Update UI with user data
+        updateAppUI();
+        
+        // Don't start mining automatically - user must manually start
+        
+        // Update global stats
+        updateGlobalStats();
+    }
+
+    function showAuth() {
+        if (miningInterval) clearInterval(miningInterval);
+        currentUser = null;
+        sessionMined = 0;
+        todayMined = 0;
+        
+        nodes.authSection.classList.remove('hidden');
+        nodes.appSection.classList.add('hidden');
+        nodes.loginForm.reset();
+        nodes.registerForm.reset();
+        nodes.authError.textContent = '';
+        nodes.registerError.textContent = '';
+    }
+    
+    async function loginUser(email, password) {
+        try {
+            // Validate inputs
+            if (!email || !password) {
+                nodes.authError.textContent = "Please enter both email and password.";
+                return;
+            }
+            
+            // Additional validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                nodes.authError.textContent = "Please enter a valid email address.";
+                return;
+            }
+            
+            console.log("Attempting to log in user with:", { email, password: "[REDACTED]" });
+            
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const uid = userCredential.user.uid;
+            
+            console.log("User logged in with UID:", uid);
+            
+            // Get user data from database
+            try {
+                const userRef = ref(db, `users/${uid}`);
+                onValue(userRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        console.log("User data retrieved:", data);
+                        
+                        // Ensure all users have a referral code
+                        if (!data.referralCode) {
+                            data.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                            // Update user record with referral code
+                            update(userRef, { referralCode: data.referralCode });
+                        }
+                        
+                        // Check if user was mining and if 24 hours have passed
+                        if (data.miningStartTime) {
+                            const now = Date.now();
+                            const miningDuration = now - data.miningStartTime;
+                            const twentyFourHours = 24 * 60 * 60 * 1000;
+                            
+                            if (miningDuration >= twentyFourHours) {
+                                // Reset mining start time if 24 hours have passed
+                                data.miningStartTime = null;
+                                update(userRef, { miningStartTime: null });
+                            }
+                        }
+                        
+                        currentUser = data;
+                        showApp();
+                    } else {
+                        console.log("No user data found for UID:", uid);
+                        // Create user data if it doesn't exist
+                        // We don't have the userCredential here, so we'll use a default username
+                        const newUserData = initializeNewUserData(uid, '', 'User');
+                        set(userRef, newUserData).then(() => {
+                            console.log("Created new user data for UID:", uid);
+                            currentUser = newUserData;
+                            showApp();
+                        }).catch((dbError) => {
+                            console.error("Error creating user data:", dbError);
+                            nodes.authError.textContent = "Error loading user data. Please try again.";
+                        });
+                    }
+                }, { onlyOnce: true }); // Add onlyOnce to prevent multiple triggers
+            } catch (dbError) {
+                console.error("Database error during login:", dbError);
+                nodes.authError.textContent = `Database error: ${dbError.message}`;
+            }
+        } catch (error) {
+            console.error("Login error:", error);
+            console.error("Error code:", error.code);
+            console.error("Error message:", error.message);
+            console.error("Error stack:", error.stack);
+            
+            let message = "Login failed. Please check your credentials.";
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                message = "Invalid email or password.";
+            } else if (error.code === 'auth/invalid-email') {
+                message = "Invalid email format.";
+            } else if (error.code === 'auth/user-disabled') {
+                message = "This account has been disabled.";
+            } else if (error.code === 'auth/network-request-failed') {
+                message = "Network error. Please check your connection.";
+            } else if (error.code === 'auth/too-many-requests') {
+                message = "Too many failed attempts. Please try again later.";
+            } else if (error.code === 'auth/operation-not-allowed') {
+                message = "Email/password sign-in is not enabled. Please contact support.";
+            } else {
+                // Log the raw error for debugging
+                message = `Login error: ${error.message || 'Unknown error'}`;
+            }
+            nodes.authError.textContent = message;
+        }
+    }
+
+    async function registerUser(email, password, username) {
+        try {
+            // Validate inputs before sending to Firebase
+            if (!email || !password || !username) {
+                nodes.registerError.textContent = "Please fill in all required fields.";
+                return;
+            }
+            
+            if (password.length < 6) {
+                nodes.registerError.textContent = "Password should be at least 6 characters.";
+                return;
+            }
+            
+            console.log("Attempting to register user with:", { email, password: "[REDACTED]", username });
+            
+            // Additional validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                nodes.registerError.textContent = "Please enter a valid email address.";
+                return;
+            }
+            
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const uid = userCredential.user.uid;
+            
+            console.log("User created with UID:", uid);
+            
+            // Check if referral code was used
+            let referredBy = null;
+            let referrerId = null;
+            
+            const referralCode = localStorage.getItem('referralCode') || null;
+            if (referralCode) {
+                // Find the user who owns this referral code
+                const usersRef = ref(db, 'users');
+                const usersSnapshot = await get(usersRef);
+                
+                if (usersSnapshot.exists()) {
+                    const usersData = usersSnapshot.val();
+                    for (const [userId, userData] of Object.entries(usersData)) {
+                        if (userData.referralCode === referralCode) {
+                            referredBy = userId;
+                            referrerId = userId;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            const newUserData = initializeNewUserData(uid, email, username, referredBy);
+            console.log("Setting user data:", newUserData);
+            
+            try {
+                await set(ref(db, `users/${uid}`), newUserData);
+                console.log("User data successfully saved to database");
+            } catch (dbError) {
+                console.error("Error saving user data to database:", dbError);
+                throw new Error(`Database error: ${dbError.message}`);
+            }
+            
+            // Give referral bonus to referrer if applicable
+            if (referrerId) {
+                await giveReferralBonus(referrerId);
+            }
+            
+            currentUser = newUserData;
+            showApp();
+        } catch (error) {
+            console.error("Registration error:", error);
+            console.error("Error code:", error.code);
+            console.error("Error message:", error.message);
+            console.error("Error stack:", error.stack);
+            
+            let message = "Registration failed. Please try again.";
+            if (error.code === 'auth/email-already-in-use') {
+                message = "This email is already in use.";
+            } else if (error.code === 'auth/invalid-email') {
+                message = "Invalid email format.";
+            } else if (error.code === 'auth/weak-password') {
+                message = "Password should be at least 6 characters.";
+            } else if (error.code === 'auth/network-request-failed') {
+                message = "Network error. Please check your connection.";
+            } else if (error.code === 'auth/too-many-requests') {
+                message = "Too many failed attempts. Please try again later.";
+            } else if (error.code === 'auth/operation-not-allowed') {
+                message = "Email/password accounts are not enabled. Please contact support.";
+            } else if (error.code === 'auth/internal-error') {
+                message = "Internal server error. Please try again later.";
+            } else {
+                // Log the raw error for debugging
+                message = `Registration error: ${error.message || 'Unknown error'}`;
+                console.error("Raw error:", error);
+            }
+            nodes.registerError.textContent = message;
+        }
+    }
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    function calculateEarnings(duration) {
+        const earningsPerSecond = 0.01; // 1 coin per 100 seconds
+        return (duration / 1000) * earningsPerSecond;
+    }
+    
+    function logoutUser() {
+        stopMining();
+        signOut(auth).then(showAuth).catch((error) => {
+            console.error("Logout error:", error);
+            alert("Logout failed. Please try again.");
+        });
+    }
+    
+    // --- GLOBAL STATS ---
+    function updateGlobalStats() {
+        // Simulated global stats
+        nodes.totalUsersEl.textContent = "840,424";
+        nodes.totalPostsEl.textContent = "4,224,651";
+        nodes.totalDistributedEl.textContent = "35,764,491";
+    }
+    
+    // --- EVENT BINDINGS ---
+    nodes.loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = getEl('login-email')?.value?.trim();
+        const password = getEl('login-password')?.value;
+        
+        if (!email || !password) {
+            nodes.authError.textContent = "Please enter both email and password.";
+            return;
+        }
+        
+        loginUser(email, password);
+    });
+    
+    nodes.registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = getEl('register-email')?.value?.trim();
+        const password = getEl('register-password')?.value;
+        const username = getEl('register-username')?.value?.trim() || 'User';
+        const referralCode = getEl('register-referral')?.value?.trim();
+        
+        // Validate required fields
+        if (!email || !password || !username) {
+            nodes.registerError.textContent = "Please fill in all required fields.";
+            return;
+        }
+        
+        // Store referral code in localStorage
+        if (referralCode) {
+            localStorage.setItem('referralCode', referralCode);
+        }
+        
+        registerUser(email, password, username);
+    });
+    
+    if (nodes.showRegister) {
+        nodes.showRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            nodes.loginForm.classList.add('hidden');
+            nodes.registerForm.classList.remove('hidden');
+        });
+    }
+    
+    if (nodes.showLogin) {
+        nodes.showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            nodes.registerForm.classList.add('hidden');
+            nodes.loginForm.classList.remove('hidden');
+        });
+    }
+    
+    if (nodes.logoutBtn) {
+        nodes.logoutBtn.addEventListener('click', logoutUser);
+    }
+    
+    // Add event listeners for mining buttons
+    const btnStartMining = getEl('btn-start-mining');
+    const btnStopMining = getEl('btn-stop-mining');
+    
+    if (btnStartMining) {
+        btnStartMining.addEventListener('click', startMining);
+    }
+    if (btnStopMining) {
+        btnStopMining.addEventListener('click', stopMining);
+    }
+    
+    // Navigation
+    nodes.navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = link.getAttribute('data-target');
+            
+            // Special handling for notifications
+            if (target === 'notifications') {
+                showNotifications();
+                return;
+            }
+            
+            nodes.navLinks.forEach(n => n.classList.remove('active'));
+            link.classList.add('active');
+            
+            nodes.sections.forEach(sec => sec.classList.add('hidden'));
+            const targetSection = getEl(target);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                
+                // Update page title
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'greening': 'Greening',
+                    'wallet': 'Wallet',
+                    'level': 'Level',
+                    'quest': 'Quest',
+                    'learn': 'Learn',
+                    'referral': 'Referral',
+                    'community': 'Community',
+                    'leaderboard': 'Leaderboard',
+                    'notifications': 'Notifications',
+                    'profile': 'Profile',
+                    'help': 'Help',
+                    'kyc': 'KYC Verification'
+                };
+                const pageTitle = titles[target] || 'Dashboard';
+                if (nodes.pageTitle) nodes.pageTitle.textContent = pageTitle;
+                const mobilePageTitle = getEl('mobile-page-title');
+                if (mobilePageTitle) mobilePageTitle.textContent = pageTitle;
+                
+                // Special handling for certain sections
+                if (target === 'leaderboard') {
+                    updateLeaderboard();
+                }
+                // Refresh quest display when navigating to quest section
+                if (target === 'quest') {
+                    // Load custom quests again to ensure they're displayed
+                    const customQuestsRef = ref(db, 'customQuests');
+                    get(customQuestsRef).then((snapshot) => {
+                        const data = snapshot.val();
+                        if (data) {
+                            loadCustomQuests(data);
+                        }
+                    });
+                    // Update quest UI to reflect completed quests
+                    updateQuestUI();
+                }
+            }
+        });
+    });
+    
+    // Mobile Navigation
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav .nav-link-custom');
+    mobileNavLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = link.getAttribute('data-target');
+            
+            // Special handling for notifications
+            if (target === 'notifications') {
+                showNotifications();
+                return;
+            }
+            
+            // Remove active class from all nav links (both desktop and mobile)
+            nodes.navLinks.forEach(n => n.classList.remove('active'));
+            mobileNavLinks.forEach(n => n.classList.remove('active'));
+            
+            // Add active class to clicked link
+            link.classList.add('active');
+            
+            // Show the target section
+            nodes.sections.forEach(sec => sec.classList.add('hidden'));
+            const targetSection = getEl(target);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                
+                // Update page title
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'level': 'Level',
+                    'quest': 'Quest',
+                    'wallet': 'Wallet',
+                    'referral': 'Referral',
+                    'community': 'Community',
+                    'leaderboard': 'Leaderboard',
+                    'notifications': 'Notifications',
+                    'profile': 'Profile',
+                    'help': 'Help',
+                    'kyc': 'KYC Verification'
+                };
+                const pageTitle = titles[target] || 'Dashboard';
+                if (nodes.pageTitle) nodes.pageTitle.textContent = pageTitle;
+                const mobilePageTitle = getEl('mobile-page-title');
+                if (mobilePageTitle) mobilePageTitle.textContent = pageTitle;
+                
+                // Special handling for certain sections
+                if (target === 'leaderboard') {
+                    updateLeaderboard();
+                }
+                // Refresh quest display when navigating to quest section
+                if (target === 'quest') {
+                    // Load custom quests again to ensure they're displayed
+                    const customQuestsRef = ref(db, 'customQuests');
+                    get(customQuestsRef).then((snapshot) => {
+                        const data = snapshot.val();
+                        if (data) {
+                            loadCustomQuests(data);
+                        }
+                    });
+                    // Update quest UI to reflect completed quests
+                    updateQuestUI();
+                }
+            }
+        });
+    });
+    
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Hide splash screen after a short delay
+        setTimeout(() => {
+            const splashScreen = getEl('splash-screen');
+            if (splashScreen) {
+                splashScreen.classList.add('hidden');
+            }
+        }, 1000);
+        // Initialize AOS animations
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        // Initialize default quest settings if they don't exist
+        const questSettingsRef = ref(db, 'questSettings');
+        get(questSettingsRef).then((snapshot) => {
+            if (!snapshot.exists()) {
+                // Set default quest rewards
+                set(questSettingsRef, {
+                    mineFor30Minutes: 50,
+                    shareOnSocial: 30,
+                    referFriend: 100,
+                    completeKYC: 200
+                });
+            } else {
+                // Update quest reward displays with current settings
+                const questSettings = snapshot.val();
+                updateQuestRewardsDisplay(questSettings);
+            }
+        });
+        
+        // Load custom quests
+        const customQuestsRef = ref(db, 'customQuests');
+        onValue(customQuestsRef, (snapshot) => {
+            const data = snapshot.val();
+            console.log('Received custom quests data from Firebase:', data);
+            if (data) {
+                loadCustomQuests(data);
+            } else {
+                console.log('No custom quests data received from Firebase');
+            }
+        });
+        
+
+        
+        // Check auth state
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in
+                const uid = user.uid;
+                const userRef = ref(db, `users/${uid}`);
+                onValue(userRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        currentUser = data;
+                        // Check if user is banned
+                        if (data.banned) {
+                            updateAppUI(); // This will show the ban screen
+                        } else {
+                            showApp();
+                            // Update UI with new data
+                            // updateAppUI();
+                        }
+                    }
+                });
+                
+                // Listen for unread notifications
+                const unreadNotificationsRef = ref(db, `userNotifications/${uid}`);
+                onValue(unreadNotificationsRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        // Count unread notifications
+                        unreadNotifications = Object.values(data).filter(notification => !notification.read).length;
+                        updateNotificationUI();
+                    } else {
+                        unreadNotifications = 0;
+                        updateNotificationUI();
+                    }
+                });
+            } else {
+                // User is signed out
+                showAuth();
+            }
+        });
+        
+        // Listen for mining rate changes
+        const settingsRef = ref(db, 'systemSettings');
+        onValue(settingsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data && data.miningRate) {
+                MINING_RATE_PER_SECOND = data.miningRate;
+                // If mining is active, restart with new rate
+                if (miningInterval) {
+                    stopMining();
+                    startMining();
+                }
+            }
+        });
+    });
+    
+    // Function to update quest UI based on user's progress
+    function updateQuestUI() {
+        if (!currentUser || !currentUser.dailyQuests) return;
+        
+        // Check if we need to reset daily quests (new day)
+        const today = new Date().toISOString().split('T')[0];
+        if (currentUser.dailyQuests.date !== today) {
+            currentUser.dailyQuests = {
+                date: today,
+                mineFor30Minutes: false,
+                shareOnSocial: false,
+                referFriend: false,
+                completeKYC: false
+            };
+        }
+        
+        // Update quest UI and remove completed quests
+        Object.keys(currentUser.dailyQuests).forEach(quest => {
+            if (quest === 'date') return;
+            
+            const questElement = document.querySelector(`.quest-status[data-quest="${quest}"]`);
+            if (questElement) {
+                if (currentUser.dailyQuests[quest]) {
+                    // Quest is completed - remove it from display
+                    const questItem = questElement.closest('.quest-item');
+                    if (questItem) {
+                        questItem.remove();
+                    }
+                } else {
+                    // Quest is not completed - show checkbox
+                    questElement.className = 'bx bx-checkbox text-2xl text-gray-500 quest-status';
+                }
+            }
+        });
+    }
+    
+    // Function to update quest reward displays
+    function updateQuestRewardsDisplay(questSettings) {
+        // Update the reward displays in the quest section
+        const questMine = document.querySelector('#quest-mine p');
+        if (questMine) {
+            questMine.textContent = `Reward: ${questSettings.mineFor30Minutes || 50} GREEN`;
+        }
+        
+        const questShare = document.querySelector('#quest-share p');
+        if (questShare) {
+            questShare.textContent = `Reward: ${questSettings.shareOnSocial || 30} GREEN`;
+        }
+        
+        const questRefer = document.querySelector('#quest-refer p');
+        if (questRefer) {
+            questRefer.textContent = `Reward: ${questSettings.referFriend || 100} GREEN`;
+        }
+        
+        const questKYC = document.querySelector('#quest-kyc p');
+        if (questKYC) {
+            questKYC.textContent = `Reward: ${questSettings.completeKYC || 200} GREEN`;
+        }
+    }
+    
+    // Function to load and display custom quests
+    function loadCustomQuests(customQuests) {
+        console.log('Loading custom quests in main site:', customQuests);
+        const container = getEl('quests-container');
+        
+        // Clear existing custom quests (but keep the default ones)
+        const defaultQuests = [
+            'quest-mine', 'quest-share', 'quest-refer', 'quest-kyc'
+        ];
+        
+        // Remove existing custom quest elements
+        const questItems = container.querySelectorAll('.quest-item');
+        questItems.forEach(item => {
+            if (!defaultQuests.includes(item.id)) {
+                item.remove();
+            }
+        });
+        
+        // Add custom quests
+        if (customQuests) {
+            Object.keys(customQuests).forEach((key, index) => {
+                const quest = customQuests[key];
+                const questId = `custom-quest-${index}`;
+                
+                console.log(`Processing quest ${key}:`, quest);
+                
+                // Validate quest data
+                if (!quest.name || !quest.reward) {
+                    console.warn(`Skipping invalid quest ${key}:`, quest);
+                    return;
+                }
+                
+                const questElement = document.createElement('div');
+                questElement.className = 'card p-4 text-left quest-item';
+                questElement.id = questId;
+                questElement.setAttribute('data-custom-quest', key);
+                questElement.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold">${quest.name}</h4>
+                            <p class="text-sm text-gray-400 mt-1">${quest.description || ''}</p>
+                            <p class="text-sm text-green-500 font-bold mt-1">Reward: ${quest.reward} GREEN</p>
+                        </div>
+                        <i class='bx bx-checkbox text-2xl text-gray-500 quest-status' data-quest="${key}"></i>
+                    </div>
+                `;
+                
+                // Append the new quest element to the container
+                container.appendChild(questElement);
+                console.log(`Added quest element to container:`, questElement);
+            });
+        }
+    }
+    
+    // Function to complete a quest
+    async function completeQuest(questName) {
+        if (!currentUser) return;
+        
+        // Check if quest is already completed
+        if (currentUser.dailyQuests && currentUser.dailyQuests[questName]) {
+            return;
+        }
+        
+        let reward = 0;
+        
+        // First, check if it's a custom quest
+        const customQuestsRef = ref(db, 'customQuests');
+        const customQuestsSnapshot = await get(customQuestsRef);
+        const customQuests = customQuestsSnapshot.val();
+        
+        if (customQuests && customQuests[questName]) {
+            // It's a custom quest
+            reward = customQuests[questName].reward || 0;
+        } else {
+            // It's a default quest
+            // Get quest rewards from Firebase
+            const questSettingsRef = ref(db, 'questSettings');
+            const questSettingsSnapshot = await get(questSettingsRef);
+            const questSettings = questSettingsSnapshot.val() || {
+                mineFor30Minutes: 50,
+                shareOnSocial: 30,
+                referFriend: 100,
+                completeKYC: 200
+            };
+            
+            // Update the quest reward displays in the UI
+            updateQuestRewardsDisplay(questSettings);
+            
+            // Define rewards for each quest
+            const rewards = {
+                mineFor30Minutes: questSettings.mineFor30Minutes,
+                shareOnSocial: questSettings.shareOnSocial,
+                referFriend: questSettings.referFriend,
+                completeKYC: questSettings.completeKYC
+            };
+            
+            reward = rewards[questName] || 0;
+        }
+        
+        try {
+            // Update user data
+            const newBalance = (parseFloat(currentUser.balance || 0) + reward);
+            const newXp = (parseInt(currentUser.xp || 0) + 10);
+            
+            const updates = {
+                balance: newBalance,
+                xp: newXp,
+                [`dailyQuests/${questName}`]: true
+            };
+            
+            // Add transaction record
+            const transaction = `Completed quest: ${questName} - Reward: ${reward} GREEN`;
+            const newTransactions = [...(currentUser.transactions || []), transaction];
+            updates.transactions = newTransactions;
+            
+            await update(ref(db, `users/${currentUser.uid}`), updates);
+            
+            // Update local user data
+            currentUser.balance = newBalance;
+            currentUser.xp = newXp;
+            if (!currentUser.dailyQuests) {
+                currentUser.dailyQuests = {};
+            }
+            currentUser.dailyQuests[questName] = true;
+            currentUser.transactions = newTransactions;
+            
+            // Update UI
+            updateAppUI();
+            updateQuestUI();
+            
+            // Remove the completed quest from display
+            const questElement = document.querySelector(`.quest-status[data-quest="${questName}"]`);
+            if (questElement) {
+                const questItem = questElement.closest('.quest-item');
+                if (questItem) {
+                    questItem.remove();
+                }
+            }
+            
+            // Show success message
+            alert(`Quest completed! You earned ${reward} GREEN coins and 10 XP.`);
+        } catch (error) {
+            console.error('Error completing quest:', error);
+            alert('Failed to complete quest. Please try again.');
+        }
+    }
+    
+    // Add event listeners
+    document.addEventListener('click', (e) => {
+        // Handle quest completion
+        if (e.target.classList.contains('quest-item') || e.target.closest('.quest-item')) {
+            const questItem = e.target.closest('.quest-item');
+            if (questItem) {
+                let questName = '';
+                
+                // Check if it's a custom quest
+                const customQuestKey = questItem.getAttribute('data-custom-quest');
+                if (customQuestKey) {
+                    // For custom quests, we'll use the key as the quest name
+                    questName = customQuestKey;
+                } else {
+                    // Handle default quests by getting the quest name from the data attribute
+                    const questStatus = questItem.querySelector('.quest-status');
+                    if (questStatus) {
+                        questName = questStatus.getAttribute('data-quest');
+                    }
+                }
+                
+                if (questName) {
+                    completeQuest(questName);
+                }
+            }
+        }
+        
+        // Handle copy referral button in profile section
+        if (e.target.id === 'copy-referral-btn' || e.target.closest('#copy-referral-btn')) {
+            const referralCode = currentUser?.referralCode;
+            if (referralCode) {
+                navigator.clipboard.writeText(referralCode).then(() => {
+                    // Show feedback
+                    const btn = getEl('copy-referral-btn');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="bx bx-check mr-2"></i>Copied!';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            }
+        }
+        
+        // Handle copy referral button in referral section
+        if (e.target.id === 'copy-referral-btn-referral' || e.target.closest('#copy-referral-btn-referral')) {
+            const referralCode = currentUser?.referralCode;
+            if (referralCode) {
+                navigator.clipboard.writeText(referralCode).then(() => {
+                    // Show feedback
+                    const btn = getEl('copy-referral-btn-referral');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="bx bx-check mr-2"></i>Copied!';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            }
+        }
+    });
+  </script>
+</head>
+<body class="antialiased">
+  
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="fixed inset-0 bg-gradient-to-br from-darker to-dark flex items-center justify-center z-50">
+    <div class="text-center">
+      <div class="w-16 h-16 bg-green-500 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse">
+        <i class="bx bx-leaf text-2xl text-white"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-white mb-2">Greenefy</h1>
+      <p class="text-gray-400">Green Mining Platform</p>
+    </div>
+  </div>
+
+  <!-- AUTH SECTION (full page) -->
+  <section id="auth-section" class="min-h-screen flex items-center justify-center px-4">
+    <div class="card p-6 sm:p-8 animate__animated animate__fadeInDown w-full max-w-md" data-aos="zoom-in">
+      <div class="mb-8 text-center">
+        <div class="w-16 h-16 bg-green-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <i class="bx bx-leaf text-2xl text-white"></i>
+        </div>
+        <h3 class="text-2xl font-bold">Greenefy</h3>
+        <p class="text-gray-400 mt-2">Green Mining Platform</p>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="login-form">
+        <div class="mb-5">
+          <label class="block text-sm font-medium mb-2 text-gray-300">Email Address</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
+              <i class='bx bx-envelope text-gray-500'></i>
+            </div>
+            <input id="login-email" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="email" required placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="mb-6">
+          <label class="block text-sm font-medium mb-2 text-gray-300">Password</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
+              <i class='bx bx-lock text-gray-500'></i>
+            </div>
+            <input id="login-password" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="password" required placeholder="••••••••">
+          </div>
+        </div>
+        <button class="action-btn w-full mining-btn flex items-center justify-center mb-4 py-3 sm:py-4">
+          <i class='bx bx-log-in mr-2'></i>Sign In
+        </button>
+        <div class="text-center text-sm text-gray-400">
+          Don't have an account? 
+          <a href="#" id="show-register" class="font-semibold text-green-500 hover:underline">Create Account</a>
+        </div>
+        <div id="auth-error" class="text-danger text-sm mt-4 text-center min-h-[24px] text-red-400"></div>
+      </form>
+
+      <!-- REGISTER -->
+      <form id="register-form" class="hidden">
+        <div class="mb-5">
+          <label class="block text-sm font-medium mb-2 text-gray-300">Full Name</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
+              <i class='bx bx-user text-gray-500'></i>
+            </div>
+            <input id="register-username" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="text" required placeholder="Enter your name">
+          </div>
+        </div>
+        <div class="mb-5">
+          <label class="block text-sm font-medium mb-2 text-gray-300">Email Address</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
+              <i class='bx bx-envelope text-gray-500'></i>
+            </div>
+            <input id="register-email" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="email" required placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="mb-5">
+          <label class="block text-sm font-medium mb-2 text-gray-300">Referral Code (Optional)</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
+              <i class='bx bx-gift text-gray-500'></i>
+            </div>
+            <input id="register-referral" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="text" placeholder="Enter referral code">
+          </div>
+        </div>
+        <div class="mb-6">
+          <label class="block text-sm font-medium mb-2 text-gray-300">Password</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
+              <i class='bx bx-lock text-gray-500'></i>
+            </div>
+            <input id="register-password" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="password" required placeholder="••••••••">
+          </div>
+        </div>
+        <button class="action-btn w-full mining-btn flex items-center justify-center mb-4 py-3 sm:py-4">
+          <i class='bx bx-user-plus mr-2'></i>Create Account
+        </button>
+        <div class="text-center text-sm text-gray-400">
+          Already have an account? 
+          <a href="#" id="show-login" class="font-semibold text-green-500 hover:underline">Sign In</a>
+        </div>
+        <div id="register-error" class="text-danger text-sm mt-4 text-center min-h-[24px] text-red-400"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP SECTION -->
+  <section id="app-section" class="hidden h-screen max-h-screen overflow-hidden">
+    <div class="flex h-full app-wrap">
+      <!-- SIDEBAR -->
+      <aside class="w-64 bg-dark p-5 card hidden md:block overflow-y-auto" data-aos="fade-right">
+        <div class="flex items-center mb-6">
+          <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center mr-3">
+            <i class="bx bx-leaf text-white"></i>
+          </div>
+          <div>
+            <div class="font-bold text-lg">Greenefy</div>
+            <div class="text-xs text-gray-400">Green Mining</div>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-3 mb-6 pb-6 border-b border-gray-800">
+          <div>
+            <div id="display-username" class="font-semibold"></div>
+            <div id="display-email" class="text-xs text-gray-400"></div>
+          </div>
+        </div>
+
+        <nav class="mb-6">
+          <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 mt-4">Main</div>
+          <a class="nav-link-custom block p-3 active" data-target="dashboard">
+            <i class='bx bx-home-alt mr-3'></i>Dashboard
+          </a>
+          <a class="nav-link-custom block p-3" data-target="greening">
+            <i class='bx bx-leaf mr-3'></i>Greening
+          </a>
+          <a class="nav-link-custom block p-3" data-target="wallet">
+            <i class='bx bx-wallet mr-3'></i>Wallet
+          </a>
+          
+          <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 mt-6">Growth</div>
+          <a class="nav-link-custom block p-3" data-target="level">
+            <i class='bx bx-trophy mr-3'></i>Level
+          </a>
+          <a class="nav-link-custom block p-3" data-target="quest">
+            <i class='bx bx-task mr-3'></i>Quest
+          </a>
+          <a class="nav-link-custom block p-3" data-target="learn">
+            <i class='bx bx-book-bookmark mr-3'></i>Learn
+          </a>
+          <a class="nav-link-custom block p-3" data-target="referral">
+            <i class='bx bx-user-plus mr-3'></i>Referral
+          </a>
+          
+          <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 mt-6">Community</div>
+          <a class="nav-link-custom block p-3" data-target="community">
+            <i class='bx bx-group mr-3'></i>Community
+          </a>
+          <a class="nav-link-custom block p-3" data-target="leaderboard">
+            <i class='bx bx-medal mr-3'></i>Leaderboard
+          </a>
+          
+          <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 mt-6">Account</div>
+          <a class="nav-link-custom block p-3" data-target="profile">
+            <i class='bx bx-user mr-3'></i>Profile & Settings
+          </a>
+          <a class="nav-link-custom block p-3" data-target="kyc">
+            <i class='bx bx-shield-quarter mr-3'></i>KYC
+          </a>
+          <a class="nav-link-custom block p-3" data-target="help">
+            <i class='bx bx-help-circle mr-3'></i>Help
+          </a>
+          <a class="nav-link-custom block p-3 text-red-400 mt-4" id="logout-btn">
+            <i class='bx bx-log-out mr-3'></i>Log Out
+          </a>
+        </nav>
+        
+        <div class="mt-auto text-center text-xs text-gray-500 pt-6 border-t border-gray-800">
+          Version: 1.1.0
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 p-4 md:p-6 overflow-y-auto">
+        <!-- App Header for Mobile -->
+        <div class="app-header md:hidden flex justify-between items-center mb-4 py-3 -mx-4 px-4">
+          <div class="flex items-center">
+            <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mr-2">
+              <i class="bx bx-leaf text-white"></i>
+            </div>
+            <h4 class="text-lg font-bold text-white" id="mobile-page-title">Dashboard</h4>
+          </div>
+        </div>
+        
+        <!-- Desktop Header -->
+        <div class="hidden md:flex justify-between items-center mb-6">
+          <h4 class="text-xl md:text-2xl font-bold text-white" id="page-title">Dashboard</h4>
+        </div>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="content-section">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <!-- Card 1: Total Coin Balance -->
+            <div class="card p-4 md:p-6 md:col-span-2 balance-card" data-aos="fade-up">
+              <div class="text-lg font-semibold mb-4">Total Balance</div>
+              <div class="flex flex-wrap items-center justify-between">
+                <div class="mb-4 md:mb-0">
+                  <div class="flex items-end flex-wrap">
+                    <div id="green-balance" class="text-3xl md:text-4xl font-bold transition-all mr-2">0.000000</div>
+                    <div class="text-lg font-bold text-green-500">GREEN</div>
+                  </div>
+                  <div class="text-sm text-gray-400 mt-2">Your mining rewards</div>
+                </div>
+                <div class="w-16 h-16 rounded-2xl bg-green-500/20 flex items-center justify-center">
+                  <i class='bx bx-coin-stack text-2xl text-green-500'></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Mining Rate -->
+            <div class="card p-4 md:p-6 stats-card" data-aos="fade-up" data-aos-delay="100">
+              <div class="text-lg font-semibold mb-4">Mining Rate</div>
+              <div class="flex items-center justify-between h-full">
+                <div>
+                  <div class="text-2xl font-bold text-green-500" id="mining-rate-display">0.0002</div>
+                  <div class="text-sm text-gray-400 mt-1">GREEN/second</div>
+                </div>
+                <div class="w-14 h-14 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <i class='bx bx-timer text-xl text-green-500'></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+            <!-- Card 3: User Level -->
+            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="200">
+              <div class="flex items-center">
+                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center mr-3">
+                  <i class='bx bx-trophy text-purple-500'></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-400">Level</div>
+                  <div id="user-level" class="font-bold">Level 0</div>
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="text-xs text-gray-400 mb-1"><span id="user-xp">0</span> XP</div>
+                <div class="level-progress">
+                  <div id="level-progress" class="level-progress-bar" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Session Mined -->
+            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="300">
+              <div class="flex items-center">
+                <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center mr-3">
+                  <i class='bx bx-time text-green-500'></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-400">Session Mined</div>
+                  <div class="font-bold"><span id="session-mined">0.000000</span> GREEN</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5: Mined Today -->
+            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="400">
+              <div class="flex items-center">
+                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center mr-3">
+                  <i class='bx bx-calendar text-blue-500'></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-400">Mined Today</div>
+                  <div class="font-bold"><span id="today-mined">0.000000</span> GREEN</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 6: KYC Status -->
+            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="500">
+              <div class="flex items-center">
+                <div class="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center mr-3">
+                  <i class='bx bx-shield-quarter text-yellow-500'></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-400">KYC Status</div>
+                  <div id="kyc-status" class="kyc-badge px-2 py-1 rounded text-xs font-medium">Not Verified</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Global Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="100">
+              <div class="flex items-center">
+                <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center mr-3">
+                  <i class='bx bx-group text-green-500'></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-400">Total Users</div>
+                  <div id="total-users" class="text-xl font-bold">840,424</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="200">
+              <div class="flex items-center">
+                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center mr-3">
+                  <i class='bx bx-share-alt text-blue-500'></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-400">Shared Posts</div>
+                  <div id="total-posts" class="text-xl font-bold">4,224,651</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="300">
+              <div class="flex items-center">
+                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center mr-3">
+                  <i class='bx bx-coin text-purple-500'></i>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-400">GREEN Distributed</div>
+                  <div id="total-distributed" class="text-xl font-bold">35,764,491</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mining Controls -->
+          <div class="card p-4 sm:p-6 mb-6" data-aos="fade-up">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h3 class="font-bold text-lg mb-1">Mining Controls</h3>
+                <p class="text-sm text-gray-400">Start mining to earn GREEN tokens (Auto-stops after 24 hours)</p>
+                <p class="text-sm text-gray-400 mt-1" id="status-text">
+                  <span class="flex items-center"><i class="bx bx-x-circle mr-2 text-red-500"></i> Mining Stopped</span>
+                </p>
+              </div>
+              <div class="flex gap-3">
+                <button class="action-btn mining-btn flex items-center px-4 sm:px-6 py-2 sm:py-3" id="btn-start-mining">
+                  <i class='bx bx-play mr-2'></i>Start Mining
+                </button>
+                <button class="action-btn stop-btn flex items-center px-4 sm:px-6 py-2 sm:py-3 hidden" id="btn-stop-mining">
+                  <i class='bx bx-stop mr-2'></i>Stop Mining
+                </button>
+              </div>
+            </div>
+            
+            <!-- Mining Animation -->
+            <div id="mining-animation" class="hidden text-center py-4 mining-animation mt-4">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500/20 mb-2">
+                <i class='bx bx-loader-alt bx-spin text-2xl text-green-500' id="mining-icon"></i>
+              </div>
+              <p class="text-green-500 font-medium">Mining in progress...</p>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="card p-4 sm:p-6" data-aos="fade-up">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-lg">Recent Transactions</h3>
+              <span class="text-sm text-gray-400"><span id="tx-count">0</span> transactions</span>
+            </div>
+            <div class="overflow-hidden">
+              <ul id="transaction-history" class="divide-y divide-gray-800"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Greening -->
+        <section id="greening" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-green-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-leaf text-2xl text-green-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Greening Activities</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Participate in greening activities to earn extra GREEN rewards and contribute to environmental protection.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+              <div class="card p-4">
+                <i class='bx bx-recycle text-2xl text-green-500 mb-2'></i>
+                <h4 class="font-bold">Recycling</h4>
+                <p class="text-sm text-gray-400 mt-1">Earn rewards for recycling activities</p>
+              </div>
+              <div class="card p-4">
+                <i class='bx bx-tree text-2xl text-green-500 mb-2'></i>
+                <h4 class="font-bold">Planting Trees</h4>
+                <p class="text-sm text-gray-400 mt-1">Plant trees and get GREEN rewards</p>
+              </div>
+              <div class="card p-4">
+                <i class='bx bx-sun text-2xl text-green-500 mb-2'></i>
+                <h4 class="font-bold">Solar Energy</h4>
+                <p class="text-sm text-gray-400 mt-1">Use solar energy to earn rewards</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wallet -->
+        <section id="wallet" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-green-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-wallet text-2xl text-green-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Wallet</h3>
+            <div class="text-2xl font-bold my-4">
+              <span id="wallet-balance-display">0.000000 GREEN</span>
+            </div>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Your GREEN tokens are securely stored in your wallet. Wallet features coming soon!
+            </p>
+            <div class="flex justify-center gap-4 mt-6">
+              <button class="action-btn px-6">
+                <i class='bx bx-transfer mr-2'></i>Send
+              </button>
+              <button class="action-btn mining-btn px-6">
+                <i class='bx bx-download mr-2'></i>Receive
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level -->
+        <section id="level" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-purple-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-trophy text-2xl text-purple-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">User Level</h3>
+            <div class="text-3xl font-bold text-purple-500 my-4" id="level-display">Level 0</div>
+            <div class="w-full max-w-md mx-auto">
+              <div class="text-sm text-gray-400 mb-2"><span id="xp-current">0</span> / 2000 XP to next level</div>
+              <div class="level-progress mb-2">
+                <div id="level-progress-full" class="level-progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="max-w-md mx-auto mt-6">
+              <div class="card p-4">
+                <h4 class="font-bold mb-2">Leveling System</h4>
+                <p class="text-sm text-gray-400">Earn 1 XP for every 10 seconds of mining. Each level requires 2000 XP.</p>
+                <div class="mt-3">
+                  <div class="flex justify-between text-sm mb-1">
+                    <span>Current XP:</span>
+                    <span id="current-xp-display">0 XP</span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span>Total Levels:</span>
+                    <span id="total-levels-display">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quest -->
+        <section id="quest" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-task text-2xl text-blue-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Daily Quests</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Complete daily quests to earn bonus GREEN rewards and XP.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6" id="quests-container">
+              <div class="card p-4 text-left quest-item" id="quest-mine">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-bold">Mine for 30 minutes</h4>
+                    <p class="text-sm text-gray-400 mt-1">Reward: 50 GREEN</p>
+                  </div>
+                  <i class='bx bx-checkbox text-2xl text-gray-500 quest-status' data-quest="mineFor30Minutes"></i>
+                </div>
+              </div>
+              <div class="card p-4 text-left quest-item" id="quest-share">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-bold">Share on social media</h4>
+                    <p class="text-sm text-gray-400 mt-1">Reward: 30 GREEN</p>
+                  </div>
+                  <i class='bx bx-checkbox text-2xl text-gray-500 quest-status' data-quest="shareOnSocial"></i>
+                </div>
+              </div>
+              <div class="card p-4 text-left quest-item" id="quest-refer">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-bold">Refer a friend</h4>
+                    <p class="text-sm text-gray-400 mt-1">Reward: 100 GREEN</p>
+                  </div>
+                  <i class='bx bx-checkbox text-2xl text-gray-500 quest-status' data-quest="referFriend"></i>
+                </div>
+              </div>
+              <div class="card p-4 text-left quest-item" id="quest-kyc">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-bold">Complete KYC</h4>
+                    <p class="text-sm text-gray-400 mt-1">Reward: 200 GREEN</p>
+                  </div>
+                  <i class='bx bx-checkbox text-2xl text-gray-500 quest-status' data-quest="completeKYC"></i>
+                </div>
+              </div>
+              <!-- Custom quests will be added here dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Learn -->
+        <section id="learn" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-yellow-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-book-bookmark text-2xl text-yellow-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Learn & Earn</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Learn about cryptocurrency and environmental protection to earn GREEN rewards.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+              <div class="card p-4">
+                <i class='bx bx-bitcoin text-2xl text-yellow-500 mb-2'></i>
+                <h4 class="font-bold">Crypto Basics</h4>
+                <p class="text-sm text-gray-400 mt-1">Learn cryptocurrency fundamentals</p>
+              </div>
+              <div class="card p-4">
+                <i class='bx bx-globe text-2xl text-yellow-500 mb-2'></i>
+                <h4 class="font-bold">Environmental Impact</h4>
+                <p class="text-sm text-gray-400 mt-1">Understand green mining benefits</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Referral -->
+        <section id="referral" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-pink-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-user-plus text-2xl text-pink-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Referral Program</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Invite friends to join Greenefy and earn rewards for each referral.
+            </p>
+            <div class="bg-gray-800/50 rounded-xl p-4 max-w-md mx-auto mb-6">
+              <div class="text-sm text-gray-400 mb-2">Your Referral Code</div>
+              <div id="referral-code-referral" class="font-mono text-lg font-bold">N/A</div>
+              <button id="copy-referral-btn-referral" class="action-btn w-full mt-3">
+                <i class='bx bx-copy mr-2'></i>Copy Code
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+              <div class="card p-4">
+                <div class="text-2xl font-bold text-green-500">10%</div>
+                <div class="text-sm text-gray-400 mt-1">First Level</div>
+              </div>
+              <div class="card p-4">
+                <div class="text-2xl font-bold text-blue-500">5%</div>
+                <div class="text-sm text-gray-400 mt-1">Second Level</div>
+              </div>
+              <div class="card p-4">
+                <div class="text-2xl font-bold text-purple-500">2%</div>
+                <div class="text-sm text-gray-400 mt-1">Third Level</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Community -->
+        <section id="community" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-group text-2xl text-indigo-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Community</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Join our community to connect with other GREEN miners and participate in events.
+            </p>
+            <div class="flex justify-center gap-4 mt-6">
+              <a href="#" class="card p-4 w-32">
+                <i class='bx bxl-telegram text-2xl text-blue-500 mb-2'></i>
+                <div class="text-sm">Telegram</div>
+              </a>
+              <a href="#" class="card p-4 w-32">
+                <i class='bx bxl-twitter text-2xl text-sky-500 mb-2'></i>
+                <div class="text-sm">Twitter</div>
+              </a>
+              <a href="#" class="card p-4 w-32">
+                <i class='bx bx-globe text-2xl text-gray-400 mb-2'></i>
+                <div class="text-sm">Website</div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Leaderboard -->
+        <section id="leaderboard" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-amber-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-medal text-2xl text-amber-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Leaderboard</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Top GREEN miners this week. Climb the ranks to earn special rewards!
+            </p>
+            <div class="max-w-md mx-auto text-left">
+              <ul id="leaderboard-list">
+                <li class="flex items-center p-3 border-b border-gray-800">
+                  <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white font-bold mr-3">1</div>
+                  <div class="flex-1">
+                    <div class="font-bold">GreenMinerPro</div>
+                    <div class="text-sm text-gray-400">12,540.25 GREEN</div>
+                  </div>
+                  <div class="text-amber-500 font-bold">🏆</div>
+                </li>
+                <li class="flex items-center p-3 border-b border-gray-800">
+                  <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold mr-3">2</div>
+                  <div class="flex-1">
+                    <div class="font-bold">EcoWarrior</div>
+                    <div class="text-sm text-gray-400">11,230.75 GREEN</div>
+                  </div>
+                  <div class="text-gray-400 font-bold">🥈</div>
+                </li>
+                <li class="flex items-center p-3 border-b border-gray-800">
+                  <div class="w-8 h-8 rounded-full bg-amber-800 flex items-center justify-center text-white font-bold mr-3">3</div>
+                  <div class="flex-1">
+                    <div class="font-bold">NatureLover</div>
+                    <div class="text-sm text-gray-400">9,870.50 GREEN</div>
+                  </div>
+                  <div class="text-amber-800 font-bold">🥉</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile -->
+        <section id="profile" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-cyan-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-user text-2xl text-cyan-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Profile & Settings</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Manage your account settings and personal information.
+            </p>
+            <div class="max-w-md mx-auto text-left">
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">Username</div>
+                <div id="profile-username" class="font-bold"></div>
+              </div>
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">Email</div>
+                <div id="profile-email" class="font-bold"></div>
+              </div>
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">Level</div>
+                <div id="profile-level" class="font-bold text-green-500"></div>
+              </div>
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">XP</div>
+                <div id="profile-xp" class="font-bold"></div>
+              </div>
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">Referral Code</div>
+                <div id="referral-code" class="font-mono font-bold text-green-500"></div>
+                <button id="copy-referral-btn" class="action-btn w-full mt-2 text-sm">
+                  <i class='bx bx-copy mr-2'></i>Copy Referral Code
+                </button>
+              </div>
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">Member Since</div>
+                <div class="font-bold">October 2025</div>
+              </div>
+              <button class="action-btn w-full mt-4">
+                <i class='bx bx-edit mr-2'></i>Edit Profile
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Help -->
+        <section id="help" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-teal-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-help-circle text-2xl text-teal-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Help Center</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Get help with using Greenefy or contact our support team.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+              <div class="card p-4">
+                <i class='bx bx-book text-2xl text-teal-500 mb-2'></i>
+                <h4 class="font-bold">FAQ</h4>
+                <p class="text-sm text-gray-400 mt-1">Frequently asked questions</p>
+              </div>
+              <div class="card p-4">
+                <i class='bx bx-headphone text-2xl text-teal-500 mb-2'></i>
+                <h4 class="font-bold">Support</h4>
+                <p class="text-sm text-gray-400 mt-1">Contact our support team</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KYC -->
+        <section id="kyc" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-purple-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-shield-quarter text-2xl text-purple-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">KYC Verification</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Complete KYC verification to unlock higher mining rates and withdrawal limits.
+            </p>
+            <div class="max-w-md mx-auto">
+              <div class="card p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="text-left">
+                    <div class="font-bold">KYC Status</div>
+                    <div id="kyc-status-detail" class="text-sm text-red-400">Not Verified</div>
+                  </div>
+                  <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
+                    <i class='bx bx-x text-2xl text-red-500'></i>
+                  </div>
+                </div>
+                <button class="action-btn w-full">
+                  <i class='bx bx-id-card mr-2'></i>Start Verification
+                </button>
+              </div>
+              <div class="text-sm text-gray-500">
+                <p class="mb-2"><i class='bx bx-check-circle text-green-500 mr-2'></i> Higher mining rates after verification</p>
+                <p class="mb-2"><i class='bx bx-check-circle text-green-500 mr-2'></i> Increased withdrawal limits</p>
+                <p><i class='bx bx-check-circle text-green-500 mr-2'></i> Access to exclusive features</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section id="notifications" class="content-section hidden">
+          <div class="card p-8 text-center" data-aos="fade-up">
+            <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class='bx bx-bell text-2xl text-blue-500'></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Notifications</h3>
+            <p class="text-gray-400 max-w-md mx-auto mb-6">
+              Stay updated with the latest alerts and announcements.
+            </p>
+            <div class="max-w-md mx-auto text-left">
+              <div id="notification-list" class="space-y-3">
+                <div class="text-center py-8 text-gray-500" id="no-notifications">
+                  <i class='bx bx-bell-off text-3xl mb-2'></i>
+                  <p>No notifications</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="mt-8 text-center text-sm text-gray-500 pb-4" data-aos="fade-up">
+          Greenefy &copy; 2025 - Green Mining Platform
+        </footer>
+      </main>
+    </div>
+    
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav md:hidden">
+      <div class="flex overflow-x-auto py-2 px-4 scrollbar-hide">
+        <a class="nav-link-custom p-2 text-center flex-shrink-0 active" data-target="dashboard">
+          <i class='bx bx-home-alt text-xl block'></i>
+          <span class="text-xs">Home</span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="level">
+          <i class='bx bx-trophy text-xl block'></i>
+          <span class="text-xs">Level</span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="quest">
+          <i class='bx bx-task text-xl block'></i>
+          <span class="text-xs">Quest</span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="wallet">
+          <i class='bx bx-wallet text-xl block'></i>
+          <span class="text-xs">Wallet</span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="referral">
+          <i class='bx bx-user-plus text-xl block'></i>
+          <span class="text-xs">Referral</span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="community">
+          <i class='bx bx-group text-xl block'></i>
+          <span class="text-xs">Community</span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="leaderboard">
+          <i class='bx bx-medal text-xl block'></i>
+          <span class="text-xs">Leaderboard</span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="notifications">
+          <i class='bx bx-bell text-xl block'></i>
+          <span class="text-xs">Notifications</span>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full hidden" id="mobile-notification-dot"></span>
+        </a>
+        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="profile">
+          <i class='bx bx-user text-xl block'></i>
+          <span class="text-xs">Profile</span>
+        </a>
+      </div>
+    </div>
+    
+
+  </section>
+</body>
+</html>
