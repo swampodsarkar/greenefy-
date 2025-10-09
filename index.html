@@ -441,10 +441,15 @@
                 const telegramUsername = user.username || `${user.first_name}${user.last_name ? ` ${user.last_name}` : ''}`;
                 const telegramId = user.id;
                 
+                // Fill the username field for visual confirmation
+                if (nodes.telegramUsername) {
+                    nodes.telegramUsername.value = telegramUsername;
+                }
+                
                 // Login automatically
                 loginWithTelegram(telegramUsername, telegramId);
                 
-                // Hide auth section since we're auto-logging in
+                // Show app section
                 nodes.authSection.classList.add('hidden');
                 nodes.appSection.classList.remove('hidden');
                 
@@ -495,8 +500,6 @@
         logoutBtn: getEl('logout-btn'),
         pageTitle: getEl('page-title'),
         greenBalanceEl: getEl('green-balance'),
-        sessionMinedEl: getEl('session-mined'),
-        todayMinedEl: getEl('today-mined'),
         transactionHistoryEl: getEl('transaction-history'),
         txCountEl: getEl('tx-count'),
         miningAnimation: getEl('mining-animation'),
@@ -518,6 +521,7 @@
             totalMined: 0.000000,
             level: 0,
             xp: 0,
+            joinDate: Date.now(),
             lastLogin: Date.now(),
             transactions: [],
             miningStartTime: null,
@@ -718,6 +722,8 @@
         const statusText = getEl('status-text');
         const btnStartMining = getEl('btn-start-mining');
         const btnStopMining = getEl('btn-stop-mining');
+        const miningToggleBtn = getEl('mining-toggle-btn');
+        const miningGlow = getEl('mining-glow');
         
         if (statusText) {
             statusText.innerHTML = '<span class="flex items-center"><i class="bx bx-check-circle mr-2 text-green-500"></i> Mining Active</span>';
@@ -727,6 +733,14 @@
         }
         if (btnStopMining) {
             btnStopMining.classList.remove('hidden');
+        }
+        if (miningToggleBtn) {
+            miningToggleBtn.innerHTML = '<i class="bx bx-stop mr-2"></i>Stop Mining';
+            miningToggleBtn.classList.remove('mining-btn');
+            miningToggleBtn.classList.add('stop-btn');
+        }
+        if (miningGlow) {
+            miningGlow.classList.add('opacity-70');
         }
     }
     
@@ -740,6 +754,8 @@
         const statusText = getEl('status-text');
         const btnStartMining = getEl('btn-start-mining');
         const btnStopMining = getEl('btn-stop-mining');
+        const miningToggleBtn = getEl('mining-toggle-btn');
+        const miningGlow = getEl('mining-glow');
         
         if (miningAnimation) {
             miningAnimation.classList.add('hidden');
@@ -755,6 +771,14 @@
         }
         if (btnStopMining) {
             btnStopMining.classList.add('hidden');
+        }
+        if (miningToggleBtn) {
+            miningToggleBtn.innerHTML = '<i class="bx bx-play mr-2"></i>Start Mining';
+            miningToggleBtn.classList.remove('stop-btn');
+            miningToggleBtn.classList.add('mining-btn');
+        }
+        if (miningGlow) {
+            miningGlow.classList.remove('opacity-70');
         }
         
         // Reset mining start time when stopped
@@ -781,8 +805,6 @@
 
         const balanceFormatted = parseFloat(currentUser.balance || 0).toFixed(6);
         nodes.greenBalanceEl.textContent = `${balanceFormatted}`;
-        nodes.sessionMinedEl.textContent = sessionMined.toFixed(6);
-        nodes.todayMinedEl.textContent = (currentUser.todayMined || 0).toFixed(6);
         nodes.displayUsername.textContent = currentUser.username || 'User';
         nodes.displayEmail.textContent = currentUser.email || '';
         
@@ -878,6 +900,12 @@
         const miningRateEl = getEl('mining-rate-display');
         if (miningRateEl) {
             miningRateEl.textContent = MINING_RATE_PER_SECOND.toFixed(6);
+        }
+        
+        // Update mining power display
+        const miningPowerEl = getEl('mining-power');
+        if (miningPowerEl) {
+            miningPowerEl.textContent = MINING_RATE_PER_SECOND.toFixed(6);
         }
         
         // Update level section
@@ -1145,6 +1173,13 @@
                             update(userRef, { referralCode: data.referralCode });
                         }
                         
+                        // Ensure user has a joinDate
+                        if (!data.joinDate) {
+                            data.joinDate = Date.now();
+                            // Update user record with joinDate
+                            update(userRef, { joinDate: data.joinDate });
+                        }
+                        
                         // Check if user was referred but hasn't received referral bonus yet
                         if (data.referredBy && (data.balance === 0 || data.transactions.length === 0)) {
                             // Give 20 GREEN coins for using referral code
@@ -1344,6 +1379,12 @@
                     await update(userRef, { referralCode: userData.referralCode });
                 }
                 
+                // Ensure user has a joinDate
+                if (!userData.joinDate) {
+                    userData.joinDate = Date.now();
+                    await update(userRef, { joinDate: userData.joinDate });
+                }
+                
                 // Check if user was referred but hasn't received referral bonus yet
                 if (userData.referredBy && (userData.balance === 0 || userData.transactions.length === 0)) {
                     // Give 20 GREEN coins for using referral code
@@ -1367,6 +1408,28 @@
                 showApp();
             } else {
                 // User doesn't exist, create new user
+                // Check if referral code was used
+                let referredBy = null;
+                let referrerId = null;
+                
+                const referralCode = localStorage.getItem('referralCode') || null;
+                if (referralCode) {
+                    // Find the user who owns this referral code
+                    const usersRef = ref(db, 'users');
+                    const usersSnapshot = await get(usersRef);
+                    
+                    if (usersSnapshot.exists()) {
+                        const usersData = usersSnapshot.val();
+                        for (const [userId, userData] of Object.entries(usersData)) {
+                            if (userData.referralCode === referralCode) {
+                                referredBy = userId;
+                                referrerId = userId;
+                                break;
+                            }
+                        }
+                    }
+                }
+                
                 const newUserData = {
                     uid: uid,
                     telegramId: telegramId,
@@ -1383,6 +1446,7 @@
                     miningStartTime: null,
                     kycStatus: "Not Verified",
                     referralCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+                    referredBy: referredBy || null,
                     dailyQuests: {
                         date: new Date().toISOString().split('T')[0],
                         mineFor30Minutes: false,
@@ -1392,7 +1456,19 @@
                     }
                 };
                 
+                // If user was referred, give them 20 GREEN coins
+                if (referredBy) {
+                    newUserData.balance = 20.000000;
+                    newUserData.transactions = [`Received 20 GREEN coins for using referral code`];
+                }
+                
                 await set(userRef, newUserData);
+                
+                // Give referral bonus to referrer if applicable
+                if (referrerId) {
+                    await giveReferralBonus(referrerId);
+                }
+                
                 currentUser = newUserData;
                 showApp();
             }
@@ -1456,12 +1532,22 @@
     // Add event listeners for mining buttons
     const btnStartMining = getEl('btn-start-mining');
     const btnStopMining = getEl('btn-stop-mining');
+    const miningToggleBtn = getEl('mining-toggle-btn');
     
     if (btnStartMining) {
         btnStartMining.addEventListener('click', startMining);
     }
     if (btnStopMining) {
         btnStopMining.addEventListener('click', stopMining);
+    }
+    if (miningToggleBtn) {
+        miningToggleBtn.addEventListener('click', () => {
+            if (miningInterval) {
+                stopMining();
+            } else {
+                startMining();
+            }
+        });
     }
     
     // Navigation
@@ -1822,7 +1908,35 @@
         
         // Check if quest is already completed
         if (currentUser.dailyQuests && currentUser.dailyQuests[questName]) {
+            alert('This quest has already been completed!');
             return;
+        }
+        
+        // Validate quest completion based on quest type
+        if (questName === 'mineFor30Minutes') {
+            // Check if user has mined for at least 30 minutes (1800 seconds)
+            const miningDuration = sessionMined / MINING_RATE_PER_SECOND;
+            if (miningDuration < 1800) {
+                const remainingTime = Math.ceil((1800 - miningDuration) / 60);
+                alert(`You need to mine for ${remainingTime} more minutes to complete this quest!`);
+                return;
+            }
+        } else if (questName === 'referFriend') {
+            // Check if user has referred at least one friend
+            // This would require checking the database for users with this user's referral code
+            // For now, we'll just show a message
+            alert('Please ensure you have referred at least one friend to complete this quest!');
+        } else if (questName === 'completeKYC') {
+            // Check if user has completed KYC
+            if (currentUser.kycStatus !== 'Verified') {
+                alert('You need to complete KYC verification to complete this quest!');
+                return;
+            }
+        } else if (questName === 'shareOnSocial') {
+            // For social sharing, we'll just show a confirmation
+            if (!confirm('Have you shared on social media? Click OK to confirm and claim your reward.')) {
+                return;
+            }
         }
         
         let reward = 0;
@@ -1936,41 +2050,7 @@
             }
         }
         
-        // Handle copy referral button in profile section
-        if (e.target.id === 'copy-referral-btn' || e.target.closest('#copy-referral-btn')) {
-            const referralCode = currentUser?.referralCode;
-            if (referralCode) {
-                navigator.clipboard.writeText(referralCode).then(() => {
-                    // Show feedback
-                    const btn = getEl('copy-referral-btn');
-                    const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i class="bx bx-check mr-2"></i>Copied!';
-                    setTimeout(() => {
-                        btn.innerHTML = originalText;
-                    }, 2000);
-                }).catch(err => {
-                    console.error('Failed to copy: ', err);
-                });
-            }
-        }
-        
-        // Handle copy referral button in referral section
-        if (e.target.id === 'copy-referral-btn-referral' || e.target.closest('#copy-referral-btn-referral')) {
-            const referralCode = currentUser?.referralCode;
-            if (referralCode) {
-                navigator.clipboard.writeText(referralCode).then(() => {
-                    // Show feedback
-                    const btn = getEl('copy-referral-btn-referral');
-                    const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i class="bx bx-check mr-2"></i>Copied!';
-                    setTimeout(() => {
-                        btn.innerHTML = originalText;
-                    }, 2000);
-                }).catch(err => {
-                    console.error('Failed to copy: ', err);
-                });
-            }
-        }
+
         
         // Handle copy referral link button in referral section
         if (e.target.id === 'copy-referral-link-btn' || e.target.closest('#copy-referral-link-btn')) {
@@ -2190,117 +2270,40 @@
 
         <!-- Dashboard -->
         <section id="dashboard" class="content-section">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <!-- Card 1: Total Coin Balance -->
-            <div class="card p-4 md:p-6 md:col-span-2 balance-card" data-aos="fade-up">
-              <div class="text-lg font-semibold mb-4">Total Balance</div>
-              <div class="flex flex-wrap items-center justify-between">
-                <div class="mb-4 md:mb-0">
-                  <div class="flex items-end flex-wrap">
-                    <div id="green-balance" class="text-3xl md:text-4xl font-bold transition-all mr-2">0.000000</div>
-                    <div class="text-lg font-bold text-green-500">GREEN</div>
-                  </div>
-                  <div class="text-sm text-gray-400 mt-2">Your mining rewards</div>
-                </div>
-                <div class="w-16 h-16 rounded-2xl bg-green-500/20 flex items-center justify-center">
-                  <i class='bx bx-coin-stack text-2xl text-green-500'></i>
-                </div>
+          <!-- Main Mining Circle -->
+          <div class="flex justify-center mb-8">
+            <div class="relative">
+              <!-- Glow effect when mining -->
+              <div id="mining-glow" class="absolute inset-0 rounded-full bg-green-500 opacity-0 blur-xl transition-all duration-300"></div>
+              <!-- Main circle -->
+              <div class="w-48 h-48 rounded-full bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center shadow-2xl relative z-10">
+                <i class='bx bx-leaf text-6xl text-white'></i>
+              </div>
+              <!-- Mining power indicator -->
+              <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-bold">
+                <span id="mining-power">0.0002</span> GREEN/s
               </div>
             </div>
-
-            <!-- Card 2: Mining Rate -->
-            <div class="card p-4 md:p-6 stats-card" data-aos="fade-up" data-aos-delay="100">
-              <div class="text-lg font-semibold mb-4">Mining Rate</div>
-              <div class="flex items-center justify-between h-full">
-                <div>
-                  <div class="text-2xl font-bold text-green-500" id="mining-rate-display">0.0002</div>
-                  <div class="text-sm text-gray-400 mt-1">GREEN/second</div>
-                </div>
-                <div class="w-14 h-14 rounded-xl bg-green-500/20 flex items-center justify-center">
-                  <i class='bx bx-timer text-xl text-green-500'></i>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
-            <!-- Card 3: User Level -->
-            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="200">
-              <div class="flex items-center">
-                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center mr-3">
-                  <i class='bx bx-trophy text-purple-500'></i>
-                </div>
-                <div>
-                  <div class="text-xs text-gray-400">Level</div>
-                  <div id="user-level" class="font-bold">Level 0</div>
-                </div>
-              </div>
-              <div class="mt-3">
-                <div class="text-xs text-gray-400 mb-1"><span id="user-xp">0</span> XP</div>
-                <div class="level-progress">
-                  <div id="level-progress" class="level-progress-bar" style="width: 0%"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 4: Session Mined -->
-            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="300">
-              <div class="flex items-center">
-                <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center mr-3">
-                  <i class='bx bx-time text-green-500'></i>
-                </div>
-                <div>
-                  <div class="text-xs text-gray-400">Session Mined</div>
-                  <div class="font-bold"><span id="session-mined">0.000000</span> GREEN</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 5: Mined Today -->
-            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="400">
-              <div class="flex items-center">
-                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center mr-3">
-                  <i class='bx bx-calendar text-blue-500'></i>
-                </div>
-                <div>
-                  <div class="text-xs text-gray-400">Mined Today</div>
-                  <div class="font-bold"><span id="today-mined">0.000000</span> GREEN</div>
-                </div>
-              </div>
-            </div>
-
-
           </div>
 
           <!-- Mining Controls -->
-          <div class="card p-4 sm:p-6 mb-6" data-aos="fade-up">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h3 class="font-bold text-lg mb-1">Mining Controls</h3>
-                <p class="text-sm text-gray-400">Start mining to earn GREEN tokens (Auto-stops after 24 hours)</p>
-                <p class="text-sm text-gray-400 mt-1" id="status-text">
-                  <span class="flex items-center"><i class="bx bx-x-circle mr-2 text-red-500"></i> Mining Stopped</span>
-                </p>
-              </div>
-              <div class="flex gap-3">
-                <button class="action-btn mining-btn flex items-center px-4 sm:px-6 py-2 sm:py-3" id="btn-start-mining">
-                  <i class='bx bx-play mr-2'></i>Start Mining
-                </button>
-                <button class="action-btn stop-btn flex items-center px-4 sm:px-6 py-2 sm:py-3 hidden" id="btn-stop-mining">
-                  <i class='bx bx-stop mr-2'></i>Stop Mining
-                </button>
-              </div>
-            </div>
-            
-            <!-- Mining Animation -->
-            <div id="mining-animation" class="hidden text-center py-4 mining-animation mt-4">
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500/20 mb-2">
-                <i class='bx bx-loader-alt bx-spin text-2xl text-green-500' id="mining-icon"></i>
-              </div>
-              <p class="text-green-500 font-medium">Mining in progress...</p>
-            </div>
+          <div class="flex justify-center mb-8">
+            <button id="mining-toggle-btn" class="action-btn mining-btn flex items-center px-8 py-4 text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform">
+              <i class='bx bx-play mr-2'></i>Start Mining
+            </button>
           </div>
 
+          <!-- Main Balance Display -->
+          <div class="card p-6 mb-6 text-center">
+            <div class="text-lg font-semibold mb-2">Total Balance</div>
+            <div class="flex flex-wrap items-center justify-center">
+              <div class="flex items-end flex-wrap">
+                <div id="green-balance" class="text-4xl font-bold transition-all mr-2">0.000000</div>
+                <div class="text-xl font-bold text-green-500">GREEN</div>
+              </div>
+            </div>
+            <div class="text-sm text-gray-400 mt-2">Your mining rewards</div>
+          </div>
         </section>
 
         <!-- Greening -->
@@ -2493,20 +2496,8 @@
             <p class="text-gray-400 max-w-md mx-auto mb-6">
               Invite friends to join Greenefy and earn rewards for each referral.
             </p>
-            <div class="bg-gray-800/50 rounded-xl p-4 max-w-md mx-auto mb-6">
-              <div class="text-sm text-gray-400 mb-2">Your Referral Code</div>
-              <div id="referral-code-referral" class="font-mono text-lg font-bold">N/A</div>
-              <button id="copy-referral-btn-referral" class="action-btn w-full mt-3">
-                <i class='bx bx-copy mr-2'></i>Copy Code
-              </button>
-            </div>
-            <div class="bg-gray-800/50 rounded-xl p-4 max-w-md mx-auto mb-6">
-              <div class="text-sm text-gray-400 mb-2">Your Referral Link</div>
-              <div id="referral-link" class="font-mono text-sm font-bold break-words">N/A</div>
-              <button id="copy-referral-link-btn" class="action-btn w-full mt-3">
-                <i class='bx bx-copy mr-2'></i>Copy Link
-              </button>
-            </div>
+
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
               <div class="card p-4">
                 <div class="text-2xl font-bold text-green-500">10 GREEN</div>
@@ -2614,9 +2605,6 @@
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">Referral Code</div>
                 <div id="referral-code" class="font-mono font-bold text-green-500"></div>
-                <button id="copy-referral-btn" class="action-btn w-full mt-2 text-sm">
-                  <i class='bx bx-copy mr-2'></i>Copy Referral Code
-                </button>
               </div>
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">Referral Link</div>
