@@ -488,18 +488,6 @@
         return false;
     }
     
-    // Call this function on page load
-    document.addEventListener('DOMContentLoaded', () => {
-        // Try to initialize Telegram WebApp
-        const isTelegram = initTelegramWebApp();
-        
-        if (!isTelegram) {
-            // If not in Telegram, show normal auth
-            nodes.authSection.classList.remove('hidden');
-            nodes.appSection.classList.add('hidden');
-        }
-    });
-    
     // --- STATE ---
     let currentUser = null;
     let miningInterval = null;
@@ -512,41 +500,33 @@
     let userXP = 0;
     let kycStatus = "Not Verified";
     let unreadNotifications = 0;
-    
+
     // --- DOM NODES ---
     const getEl = (id) => document.getElementById(id);
     const nodes = {
-        // Will be populated after DOM loads
+      // Will be populated after DOM loads
     };
 
     // Populate nodes after DOM is loaded
     document.addEventListener('DOMContentLoaded', () => {
-        nodes.authSection = getEl('auth-section');
-        nodes.appSection = getEl('app-section');
-        nodes.telegramLoginForm = getEl('telegram-login-form');
-        nodes.telegramUsername = getEl('telegram-username');
-        nodes.authError = getEl('auth-error');
-        nodes.navLinks = document.querySelectorAll('.nav-link-custom');
-        nodes.sections = document.querySelectorAll('.content-section');
-        nodes.displayUsername = getEl('display-username');
-        nodes.displayEmail = getEl('display-email');
-        nodes.logoutBtn = getEl('logout-btn');
-        nodes.pageTitle = getEl('page-title');
-        nodes.greenBalanceEl = getEl('green-balance');
-        nodes.transactionHistoryEl = getEl('transaction-history');
-        nodes.txCountEl = getEl('tx-count');
-        nodes.miningAnimation = getEl('mining-animation');
-        nodes.miningIcon = getEl('mining-icon');
-        nodes.userLevelEl = getEl('user-level');
-        nodes.userXPEl = getEl('user-xp');
-        nodes.levelProgressEl = getEl('level-progress');
-        nodes.kycStatusEl = getEl('kyc-status');
-        
-        // 🩵 Fix 5: Telegram WebApp থেকে লগইন ট্রিগার করো
-        console.log("🟣 Document loaded, initializing Telegram...");
-        initTelegramWebApp();
+      nodes.authSection = getEl('auth-section');
+      nodes.appSection = getEl('app-section');
+      nodes.telegramLoginForm = getEl('telegram-login-form');
+      nodes.telegramUsername = getEl('telegram-username');
+      nodes.authError = getEl('auth-error');
+      nodes.navLinks = document.querySelectorAll('.nav-link-custom');
+      nodes.sections = document.querySelectorAll('.content-section');
+      nodes.displayUsername = getEl('display-username');
+      nodes.displayEmail = getEl('display-email');
+      nodes.logoutBtn = getEl('logout-btn');
+      nodes.pageTitle = getEl('page-title');
+      nodes.greenBalanceEl = getEl('green-balance');
+      nodes.transactionHistoryEl = getEl('transaction-history');
+      nodes.txCountEl = getEl('tx-count');
+      nodes.miningAnimation = getEl('mining-animation');
+      nodes.miningIcon = getEl('mining-icon');
     });
-
+    
     // --- DATA UTILS ---
     function initializeNewUserData(uid, email, username, referredBy = null) {
         const userData = {
@@ -1092,7 +1072,7 @@
         banScreen.innerHTML = `
             <div class="text-center p-8 max-w-md">
                 <div class="w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <i class="bx bx-x-circle text-5xl text-red-500"></i>
+                    <i class="bx bx-x-circle text-3xl text-red-500"></i>
                 </div>
                 <h2 class="text-3xl font-bold text-red-500 mb-4">Account Banned</h2>
                 <p class="text-gray-300 mb-2">Your account has been banned for violating our terms of service.</p>
@@ -1560,68 +1540,83 @@
     
     // --- GLOBAL STATS ---
     // --- EVENT BINDINGS ---
-    nodes.telegramLoginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const telegramUsername = nodes.telegramUsername?.value?.trim();
-        
-        if (!telegramUsername) {
-            nodes.authError.textContent = "Please enter your Telegram username.";
-            return;
-        }
-        
-        loginWithTelegram(telegramUsername);
-    });
-    
-    // Check for Telegram WebApp on page load (in case DOMContentLoaded already fired)
-    console.log("Document ready state:", document.readyState);
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-            console.log("DOMContentLoaded event fired");
-            // Add a small delay to ensure Telegram WebApp is fully loaded
-            setTimeout(() => initTelegramWebApp(), 500);
-        });
-    } else {
-        // DOM already loaded
-        console.log("DOM already loaded, initializing Telegram WebApp");
-        // Add a small delay to ensure Telegram WebApp is fully loaded
-        setTimeout(() => initTelegramWebApp(), 500);
-    }
-    
-    if (nodes.logoutBtn) {
-        nodes.logoutBtn.addEventListener('click', logoutUser);
-    }
-    
-    // Add event listeners for mining buttons
-    const btnStartMining = getEl('btn-start-mining');
-    const btnStopMining = getEl('btn-stop-mining');
-    const miningToggleBtn = getEl('mining-toggle-btn');
-    
-    if (btnStartMining) {
-        btnStartMining.addEventListener('click', startMining);
-    }
-    if (btnStopMining) {
-        btnStopMining.addEventListener('click', stopMining);
-    }
-    if (miningToggleBtn) {
-        miningToggleBtn.addEventListener('click', () => {
-            if (miningInterval) {
-                stopMining();
-            } else {
-                startMining();
+    // Populate nodes and initialize everything after DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize nodes
+      nodes.authSection = getEl('auth-section');
+      nodes.appSection = getEl('app-section');
+      nodes.telegramLoginForm = getEl('telegram-login-form');
+      nodes.telegramUsername = getEl('telegram-username');
+      nodes.authError = getEl('auth-error');
+      nodes.navLinks = document.querySelectorAll('.nav-link-custom');
+      nodes.sections = document.querySelectorAll('.content-section');
+      nodes.displayUsername = getEl('display-username');
+      nodes.displayEmail = getEl('display-email');
+      nodes.logoutBtn = getEl('logout-btn');
+      nodes.pageTitle = getEl('page-title');
+      nodes.greenBalanceEl = getEl('green-balance');
+      nodes.transactionHistoryEl = getEl('transaction-history');
+      nodes.txCountEl = getEl('tx-count');
+      nodes.miningAnimation = getEl('mining-animation');
+      nodes.miningIcon = getEl('mining-icon');
+      nodes.userLevelEl = getEl('user-level');
+      nodes.userXPEl = getEl('user-xp');
+      nodes.levelProgressEl = getEl('level-progress');
+      nodes.kycStatusEl = getEl('kyc-status');
+      
+      // Set up event listeners
+      if (nodes.telegramLoginForm) {
+        nodes.telegramLoginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const telegramUsername = nodes.telegramUsername?.value?.trim();
+          
+          if (!telegramUsername) {
+            if (nodes.authError) {
+              nodes.authError.textContent = "Please enter your Telegram username.";
             }
+            return;
+          }
+          
+          loginWithTelegram(telegramUsername);
         });
-    }
-    
-    // Navigation
-    nodes.navLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
+      }
+      
+      if (nodes.logoutBtn) {
+        nodes.logoutBtn.addEventListener('click', logoutUser);
+      }
+      
+      // Add event listeners for mining buttons
+      const btnStartMining = getEl('btn-start-mining');
+      const btnStopMining = getEl('btn-stop-mining');
+      const miningToggleBtn = getEl('mining-toggle-btn');
+      
+      if (btnStartMining) {
+        btnStartMining.addEventListener('click', startMining);
+      }
+      if (btnStopMining) {
+        btnStopMining.addEventListener('click', stopMining);
+      }
+      if (miningToggleBtn) {
+        miningToggleBtn.addEventListener('click', () => {
+          if (miningInterval) {
+            stopMining();
+          } else {
+            startMining();
+          }
+        });
+      }
+      
+      // Navigation
+      if (nodes.navLinks) {
+        nodes.navLinks.forEach(link => {
+          link.addEventListener('click', (e) => {
             e.preventDefault();
             const target = link.getAttribute('data-target');
             
             // Special handling for notifications
             if (target === 'notifications') {
-                showNotifications();
-                return;
+              showNotifications();
+              return;
             }
             
             nodes.navLinks.forEach(n => n.classList.remove('active'));
@@ -1630,66 +1625,68 @@
             nodes.sections.forEach(sec => sec.classList.add('hidden'));
             const targetSection = getEl(target);
             if (targetSection) {
-                targetSection.classList.remove('hidden');
-                
-                // Update page title
-                const titles = {
-                    'dashboard': 'Dashboard',
-                    'greening': 'Greening',
-                    'wallet': 'Airdrop',
-                    'level': 'Level',
-                    'quest': 'Quest',
-                    'learn': 'Learn',
-                    'referral': 'Referral',
-                    'community': 'Community',
-                    'leaderboard': 'Leaderboard',
-                    'notifications': 'Notifications',
-                    'profile': 'Profile',
-                    'help': 'Help',
-                    'kyc': 'KYC Verification'
-                };
-                const pageTitle = titles[target] || 'Dashboard';
-                if (nodes.pageTitle) nodes.pageTitle.textContent = pageTitle;
-                const mobilePageTitle = getEl('mobile-page-title');
-                if (mobilePageTitle) mobilePageTitle.textContent = pageTitle;
-                
-                // Special handling for certain sections
-                if (target === 'leaderboard') {
-                    updateLeaderboard();
-                }
-                // Refresh quest display when navigating to quest section
-                if (target === 'quest') {
-                    // Load custom quests again to ensure they're displayed
-                    const customQuestsRef = ref(db, 'customQuests');
-                    get(customQuestsRef).then((snapshot) => {
-                        const data = snapshot.val();
-                        if (data) {
-                            loadCustomQuests(data);
-                        }
-                    });
-                    // Update quest UI to reflect completed quests
-                    updateQuestUI();
-                }
-                // Update profile UI when navigating to profile section
-                if (target === 'profile') {
-                    console.log("Navigating to profile section, updating UI");
-                    updateAppUI();
-                }
+              targetSection.classList.remove('hidden');
+              
+              // Update page title
+              const titles = {
+                'dashboard': 'Dashboard',
+                'greening': 'Greening',
+                'wallet': 'Airdrop',
+                'level': 'Level',
+                'quest': 'Quest',
+                'learn': 'Learn',
+                'referral': 'Referral',
+                'community': 'Community',
+                'leaderboard': 'Leaderboard',
+                'notifications': 'Notifications',
+                'profile': 'Profile',
+                'help': 'Help',
+                'kyc': 'KYC Verification'
+              };
+              const pageTitle = titles[target] || 'Dashboard';
+              if (nodes.pageTitle) nodes.pageTitle.textContent = pageTitle;
+              const mobilePageTitle = getEl('mobile-page-title');
+              if (mobilePageTitle) mobilePageTitle.textContent = pageTitle;
+              
+              // Special handling for certain sections
+              if (target === 'leaderboard') {
+                updateLeaderboard();
+              }
+              // Refresh quest display when navigating to quest section
+              if (target === 'quest') {
+                // Load custom quests again to ensure they're displayed
+                const customQuestsRef = ref(db, 'customQuests');
+                get(customQuestsRef).then((snapshot) => {
+                  const data = snapshot.val();
+                  if (data) {
+                    loadCustomQuests(data);
+                  }
+                });
+                // Update quest UI to reflect completed quests
+                updateQuestUI();
+              }
+              // Update profile UI when navigating to profile section
+              if (target === 'profile') {
+                console.log("Navigating to profile section, updating UI");
+                updateAppUI();
+              }
             }
+          });
         });
-    });
-    
-    // Mobile Navigation
-    const mobileNavLinks = document.querySelectorAll('.mobile-nav .nav-link-custom');
-    mobileNavLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
+      }
+      
+      // Mobile Navigation
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav .nav-link-custom');
+      if (mobileNavLinks) {
+        mobileNavLinks.forEach(link => {
+          link.addEventListener('click', (e) => {
             e.preventDefault();
             const target = link.getAttribute('data-target');
             
             // Special handling for notifications
             if (target === 'notifications') {
-                showNotifications();
-                return;
+              showNotifications();
+              return;
             }
             
             // Remove active class from all nav links (both desktop and mobile)
@@ -1703,162 +1700,175 @@
             nodes.sections.forEach(sec => sec.classList.add('hidden'));
             const targetSection = getEl(target);
             if (targetSection) {
-                targetSection.classList.remove('hidden');
-                
-                // Update page title
-                const titles = {
-                    'dashboard': 'Dashboard',
-                    'level': 'Level',
-                    'quest': 'Quest',
-                    'wallet': 'Airdrop',
-                    'referral': 'Referral',
-                    'community': 'Community',
-                    'leaderboard': 'Leaderboard',
-                    'notifications': 'Notifications',
-                    'profile': 'Profile',
-                    'help': 'Help',
-                    'kyc': 'KYC Verification'
-                };
-                const pageTitle = titles[target] || 'Dashboard';
-                if (nodes.pageTitle) nodes.pageTitle.textContent = pageTitle;
-                const mobilePageTitle = getEl('mobile-page-title');
-                if (mobilePageTitle) mobilePageTitle.textContent = pageTitle;
-                
-                // Special handling for certain sections
-                if (target === 'leaderboard') {
-                    updateLeaderboard();
-                }
-                // Refresh quest display when navigating to quest section
-                if (target === 'quest') {
-                    // Load custom quests again to ensure they're displayed
-                    const customQuestsRef = ref(db, 'customQuests');
-                    get(customQuestsRef).then((snapshot) => {
-                        const data = snapshot.val();
-                        if (data) {
-                            loadCustomQuests(data);
-                        }
-                    });
-                    // Update quest UI to reflect completed quests
-                    updateQuestUI();
-                }
-                // Update profile UI when navigating to profile section
-                if (target === 'profile') {
-                    console.log("Navigating to profile section via mobile, updating UI");
-                    updateAppUI();
-                }
+              targetSection.classList.remove('hidden');
+              
+              // Update page title
+              const titles = {
+                'dashboard': 'Dashboard',
+                'level': 'Level',
+                'quest': 'Quest',
+                'wallet': 'Airdrop',
+                'referral': 'Referral',
+                'community': 'Community',
+                'leaderboard': 'Leaderboard',
+                'notifications': 'Notifications',
+                'profile': 'Profile',
+                'help': 'Help',
+                'kyc': 'KYC Verification'
+              };
+              const pageTitle = titles[target] || 'Dashboard';
+              if (nodes.pageTitle) nodes.pageTitle.textContent = pageTitle;
+              const mobilePageTitle = getEl('mobile-page-title');
+              if (mobilePageTitle) mobilePageTitle.textContent = pageTitle;
+              
+              // Special handling for certain sections
+              if (target === 'leaderboard') {
+                updateLeaderboard();
+              }
+              // Refresh quest display when navigating to quest section
+              if (target === 'quest') {
+                // Load custom quests again to ensure they're displayed
+                const customQuestsRef = ref(db, 'customQuests');
+                get(customQuestsRef).then((snapshot) => {
+                  const data = snapshot.val();
+                  if (data) {
+                    loadCustomQuests(data);
+                  }
+                });
+                // Update quest UI to reflect completed quests
+                updateQuestUI();
+              }
+              // Update profile UI when navigating to profile section
+              if (target === 'profile') {
+                console.log("Navigating to profile section via mobile, updating UI");
+                updateAppUI();
+              }
             }
+          });
         });
+      }
+      
+      // Initialize Telegram WebApp
+      console.log("🟣 Document loaded, initializing Telegram...");
+      initTelegramWebApp();
+      
+      // Hide splash screen after a short delay
+      setTimeout(() => {
+          const splashScreen = getEl('splash-screen');
+          if (splashScreen) {
+              splashScreen.classList.add('hidden');
+          }
+      }, 1000);
+      
+      // Initialize AOS animations
+      AOS.init({
+          duration: 800,
+          once: true
+      });
+      
+      // Check for referral code in URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const referralCode = urlParams.get('start');
+      if (referralCode) {
+          // Store referral code in localStorage for later use during registration
+          localStorage.setItem('referralCode', referralCode);
+      }
+      
+      // Initialize default quest settings if they don't exist
+      const questSettingsRef = ref(db, 'questSettings');
+      get(questSettingsRef).then((snapshot) => {
+          if (!snapshot.exists()) {
+              // Set default quest rewards
+              set(questSettingsRef, {
+                  mineFor30Minutes: 50,
+                  shareOnSocial: 30,
+                  referFriend: 100,
+                  completeKYC: 200
+              });
+          } else {
+              // Update quest reward displays with current settings
+              const questSettings = snapshot.val();
+              updateQuestRewardsDisplay(questSettings);
+          }
+      });
+      
+      // Load custom quests
+      const customQuestsRef = ref(db, 'customQuests');
+      onValue(customQuestsRef, (snapshot) => {
+          const data = snapshot.val();
+          console.log('Received custom quests data from Firebase:', data);
+          if (data) {
+              loadCustomQuests(data);
+          } else {
+              console.log('No custom quests data received from Firebase');
+          }
+      });
+      
+      // Check auth state
+      onAuthStateChanged(auth, (user) => {
+          if (user) {
+              // User is signed in
+              const uid = user.uid;
+              const userRef = ref(db, `users/${uid}`);
+              onValue(userRef, (snapshot) => {
+                  const data = snapshot.val();
+                  if (data) {
+                      currentUser = data;
+                      // Check if user is banned
+                      if (data.banned) {
+                          updateAppUI(); // This will show the ban screen
+                      } else {
+                          showApp();
+                          // Update UI with new data
+                          // updateAppUI();
+                      }
+                  }
+              });
+              
+              // Listen for unread notifications
+              const unreadNotificationsRef = ref(db, `userNotifications/${uid}`);
+              onValue(unreadNotificationsRef, (snapshot) => {
+                  const data = snapshot.val();
+                  if (data) {
+                      // Count unread notifications
+                      unreadNotifications = Object.values(data).filter(notification => !notification.read).length;
+                      updateNotificationUI();
+                  } else {
+                      unreadNotifications = 0;
+                      updateNotificationUI();
+                  }
+              });
+          } else {
+              // User is signed out
+              showAuth();
+          }
+      });
+      
+      // Listen for mining rate changes
+      const settingsRef = ref(db, 'systemSettings');
+      onValue(settingsRef, (snapshot) => {
+          const data = snapshot.val();
+          if (data && data.miningRate) {
+              MINING_RATE_PER_SECOND = data.miningRate;
+              // If mining is active, restart with new rate
+              if (miningInterval) {
+                  stopMining();
+                  startMining();
+              }
+          }
+      });
     });
     
-    // --- INITIALIZATION ---
-    document.addEventListener('DOMContentLoaded', () => {
-        // Hide splash screen after a short delay
-        setTimeout(() => {
-            const splashScreen = getEl('splash-screen');
-            if (splashScreen) {
-                splashScreen.classList.add('hidden');
-            }
-        }, 1000);
-        // Initialize AOS animations
-        AOS.init({
-            duration: 800,
-            once: true
-        });
-        
-        // Check for referral code in URL parameters
-        const urlParams = new URLSearchParams(window.location.search);
-        const referralCode = urlParams.get('start');
-        if (referralCode) {
-            // Store referral code in localStorage for later use during registration
-            localStorage.setItem('referralCode', referralCode);
-        }
-        
-        // Initialize default quest settings if they don't exist
-        const questSettingsRef = ref(db, 'questSettings');
-        get(questSettingsRef).then((snapshot) => {
-            if (!snapshot.exists()) {
-                // Set default quest rewards
-                set(questSettingsRef, {
-                    mineFor30Minutes: 50,
-                    shareOnSocial: 30,
-                    referFriend: 100,
-                    completeKYC: 200
-                });
-            } else {
-                // Update quest reward displays with current settings
-                const questSettings = snapshot.val();
-                updateQuestRewardsDisplay(questSettings);
-            }
-        });
-        
-        // Load custom quests
-        const customQuestsRef = ref(db, 'customQuests');
-        onValue(customQuestsRef, (snapshot) => {
-            const data = snapshot.val();
-            console.log('Received custom quests data from Firebase:', data);
-            if (data) {
-                loadCustomQuests(data);
-            } else {
-                console.log('No custom quests data received from Firebase');
-            }
-        });
-        
-
-        
-        // Check auth state
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // User is signed in
-                const uid = user.uid;
-                const userRef = ref(db, `users/${uid}`);
-                onValue(userRef, (snapshot) => {
-                    const data = snapshot.val();
-                    if (data) {
-                        currentUser = data;
-                        // Check if user is banned
-                        if (data.banned) {
-                            updateAppUI(); // This will show the ban screen
-                        } else {
-                            showApp();
-                            // Update UI with new data
-                            // updateAppUI();
-                        }
-                    }
-                });
-                
-                // Listen for unread notifications
-                const unreadNotificationsRef = ref(db, `userNotifications/${uid}`);
-                onValue(unreadNotificationsRef, (snapshot) => {
-                    const data = snapshot.val();
-                    if (data) {
-                        // Count unread notifications
-                        unreadNotifications = Object.values(data).filter(notification => !notification.read).length;
-                        updateNotificationUI();
-                    } else {
-                        unreadNotifications = 0;
-                        updateNotificationUI();
-                    }
-                });
-            } else {
-                // User is signed out
-                showAuth();
-            }
-        });
-        
-        // Listen for mining rate changes
-        const settingsRef = ref(db, 'systemSettings');
-        onValue(settingsRef, (snapshot) => {
-            const data = snapshot.val();
-            if (data && data.miningRate) {
-                MINING_RATE_PER_SECOND = data.miningRate;
-                // If mining is active, restart with new rate
-                if (miningInterval) {
-                    stopMining();
-                    startMining();
-                }
-            }
-        });
-    });
+    // Check for Telegram WebApp on page load (in case DOMContentLoaded already fired)
+    console.log("Document ready state:", document.readyState);
+    if (document.readyState === 'loading') {
+        console.log("Will initialize Telegram WebApp in main DOMContentLoaded listener");
+    } else {
+        // DOM already loaded
+        console.log("DOM already loaded, initializing Telegram WebApp");
+        // Add a small delay to ensure Telegram WebApp is fully loaded
+        setTimeout(() => initTelegramWebApp(), 500);
+    }
     
     // Function to update quest UI based on user's progress
     function updateQuestUI() {
@@ -2337,7 +2347,7 @@
               <div id="mining-glow" class="absolute inset-0 rounded-full bg-green-500 opacity-0 blur-xl transition-all duration-300"></div>
               <!-- Main circle -->
               <div class="w-48 h-48 rounded-full bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center shadow-2xl relative z-10">
-                <i class='bx bx-leaf text-6xl text-white'></i>
+                <i class='bx bx-leaf text-4xl text-white'></i>
               </div>
               <!-- Mining power indicator -->
               <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-gray-800/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-bold">
@@ -2348,7 +2358,7 @@
 
           <!-- Mining Controls -->
           <div class="flex justify-center mb-8">
-            <button id="mining-toggle-btn" class="action-btn mining-btn flex items-center px-8 py-4 text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform">
+            <button id="mining-toggle-btn" class="action-btn mining-btn flex items-center px-6 py-3 text-base font-bold rounded-full shadow-lg hover:scale-105 transition-transform">
               <i class='bx bx-play mr-2'></i>Start Mining
             </button>
           </div>
