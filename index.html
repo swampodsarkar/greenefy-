@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,6 +16,9 @@
   <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  
+  <!-- Telegram WebApp API -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   
   <style>
     :root {
@@ -420,6 +424,49 @@
         console.error("Firebase connection test failed:", error);
     }
     
+    // Telegram WebApp Integration
+    function initTelegramWebApp() {
+        // Check if we're running in Telegram
+        if (window.Telegram && window.Telegram.WebApp) {
+            const webApp = window.Telegram.WebApp;
+            
+            // Expand the web app to full height
+            webApp.expand();
+            
+            // Get user information
+            const user = webApp.initDataUnsafe.user;
+            
+            if (user) {
+                // Auto-login with Telegram user data
+                const telegramUsername = user.username || `${user.first_name}${user.last_name ? ` ${user.last_name}` : ''}`;
+                const telegramId = user.id;
+                
+                // Login automatically
+                loginWithTelegram(telegramUsername, telegramId);
+                
+                // Hide auth section since we're auto-logging in
+                nodes.authSection.classList.add('hidden');
+                nodes.appSection.classList.remove('hidden');
+                
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    // Call this function on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        // Try to initialize Telegram WebApp
+        const isTelegram = initTelegramWebApp();
+        
+        if (!isTelegram) {
+            // If not in Telegram, show normal auth
+            nodes.authSection.classList.remove('hidden');
+            nodes.appSection.classList.add('hidden');
+        }
+    });
+    
     // --- STATE ---
     let currentUser = null;
     let miningInterval = null;
@@ -438,12 +485,9 @@
     const nodes = {
         authSection: getEl('auth-section'),
         appSection: getEl('app-section'),
-        loginForm: getEl('login-form'),
-        registerForm: getEl('register-form'),
-        showRegister: getEl('show-register'),
-        showLogin: getEl('show-login'),
+        telegramLoginForm: getEl('telegram-login-form'),
+        telegramUsername: getEl('telegram-username'),
         authError: getEl('auth-error'),
-        registerError: getEl('register-error'),
         navLinks: document.querySelectorAll('.nav-link-custom'),
         sections: document.querySelectorAll('.content-section'),
         displayUsername: getEl('display-username'),
@@ -455,16 +499,12 @@
         todayMinedEl: getEl('today-mined'),
         transactionHistoryEl: getEl('transaction-history'),
         txCountEl: getEl('tx-count'),
-        registerUsername: getEl('register-username'),
         miningAnimation: getEl('mining-animation'),
         miningIcon: getEl('mining-icon'),
         userLevelEl: getEl('user-level'),
         userXPEl: getEl('user-xp'),
         levelProgressEl: getEl('level-progress'),
         kycStatusEl: getEl('kyc-status'),
-        totalUsersEl: getEl('total-users'),
-        totalPostsEl: getEl('total-posts'),
-        totalDistributedEl: getEl('total-distributed')
     };
     
     // --- DATA UTILS ---
@@ -493,10 +533,10 @@
             }
         };
         
-        // If user was referred, give them 5 GREEN coins
+        // If user was referred, give them 20 GREEN coins
         if (referredBy) {
-            userData.balance = 5.000000;
-            userData.transactions = [`Received 5 GREEN coins for using referral code`];
+            userData.balance = 20.000000;
+            userData.transactions = [`Received 20 GREEN coins for using referral code`];
         }
         
         return userData;
@@ -569,12 +609,12 @@
         
         if (referrerSnapshot.exists()) {
             const referrerData = referrerSnapshot.val();
-            const newBalance = (parseFloat(referrerData.balance || 0) + 5.000000);
+            const newBalance = (parseFloat(referrerData.balance || 0) + 10.000000);
             
             await update(referrerRef, {
                 balance: newBalance,
                 transactions: [...(referrerData.transactions || []), 
-                    `Received 5 GREEN coins for referring a new user at ${new Date().toLocaleString()}`]
+                    `Received 10 GREEN coins for referring a new user at ${new Date().toLocaleString()}`]
             });
         }
     }
@@ -778,15 +818,39 @@
             referralCodeReferralEl.textContent = currentUser.referralCode || "N/A";
         }
         
-        // Update profile info
-        const profileUsernameEl = getEl('profile-username');
-        if (profileUsernameEl) {
-            profileUsernameEl.textContent = currentUser.username || "N/A";
+        // Update referral link in referral section
+        const referralLinkEl = getEl('referral-link');
+        if (referralLinkEl) {
+            if (currentUser.referralCode) {
+                referralLinkEl.textContent = `https://t.me/Greenefy_bot/Greenefy?start=${currentUser.referralCode}`;
+            } else {
+                referralLinkEl.textContent = "N/A";
+            }
         }
         
-        const profileEmailEl = getEl('profile-email');
-        if (profileEmailEl) {
-            profileEmailEl.textContent = currentUser.email || "N/A";
+        // Update referral link in profile section
+        const profileReferralLinkEl = getEl('profile-referral-link');
+        if (profileReferralLinkEl) {
+            if (currentUser.referralCode) {
+                profileReferralLinkEl.textContent = `https://t.me/Greenefy_bot/Greenefy?start=${currentUser.referralCode}`;
+            } else {
+                profileReferralLinkEl.textContent = "N/A";
+            }
+        }
+        
+        // Update profile info
+        const profileTelegramUsernameEl = getEl('profile-telegram-username');
+        if (profileTelegramUsernameEl) {
+            profileTelegramUsernameEl.textContent = currentUser.telegramUsername || currentUser.username || "N/A";
+        }
+        
+        // Update join date
+        const profileJoinDateEl = getEl('profile-join-date');
+        if (profileJoinDateEl && currentUser.joinDate) {
+            const joinDate = new Date(currentUser.joinDate);
+            profileJoinDateEl.textContent = joinDate.toLocaleDateString();
+        } else if (profileJoinDateEl) {
+            profileJoinDateEl.textContent = "N/A";
         }
         
         // Update profile level and XP
@@ -799,6 +863,15 @@
         const profileXpEl = getEl('profile-xp');
         if (profileXpEl) {
             profileXpEl.textContent = `${currentUser.xp || 0} XP (2000 XP per level)`;
+        }
+        
+        // Update profile KYC status
+        const profileKycStatusEl = getEl('profile-kyc-status');
+        if (profileKycStatusEl) {
+            profileKycStatusEl.textContent = currentUser.kycStatus || "Not Verified";
+            profileKycStatusEl.className = currentUser.kycStatus === "Verified" ? 
+                "kyc-badge px-2 py-1 rounded text-xs font-medium" : 
+                "bg-red-500/20 border border-red-500/30 text-red-400 px-2 py-1 rounded text-xs font-medium";
         }
         
         // Update mining rate display
@@ -1021,8 +1094,6 @@
         
         // Don't start mining automatically - user must manually start
         
-        // Update global stats
-        updateGlobalStats();
     }
 
     function showAuth() {
@@ -1033,10 +1104,8 @@
         
         nodes.authSection.classList.remove('hidden');
         nodes.appSection.classList.add('hidden');
-        nodes.loginForm.reset();
-        nodes.registerForm.reset();
+        if (nodes.telegramLoginForm) nodes.telegramLoginForm.reset();
         nodes.authError.textContent = '';
-        nodes.registerError.textContent = '';
     }
     
     async function loginUser(email, password) {
@@ -1074,6 +1143,21 @@
                             data.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
                             // Update user record with referral code
                             update(userRef, { referralCode: data.referralCode });
+                        }
+                        
+                        // Check if user was referred but hasn't received referral bonus yet
+                        if (data.referredBy && (data.balance === 0 || data.transactions.length === 0)) {
+                            // Give 20 GREEN coins for using referral code
+                            data.balance = 20.000000;
+                            data.transactions = [`Received 20 GREEN coins for using referral code`];
+                            // Update user record with referral bonus
+                            update(userRef, { 
+                                balance: data.balance,
+                                transactions: data.transactions
+                            });
+                            
+                            // Give referral bonus to referrer
+                            giveReferralBonus(data.referredBy);
                         }
                         
                         // Check if user was mining and if 24 hours have passed
@@ -1234,6 +1318,90 @@
         }
     }
     
+    // New function for Telegram login
+    async function loginWithTelegram(telegramUsername, telegramId = null) {
+        try {
+            // Validate input
+            if (!telegramUsername) {
+                nodes.authError.textContent = "Please enter your Telegram username.";
+                return;
+            }
+            
+            // Use Telegram ID if available, otherwise generate based on username
+            const uid = telegramId ? `telegram_${telegramId}` : `telegram_${telegramUsername}`;
+            
+            // Get user data from database
+            const userRef = ref(db, `users/${uid}`);
+            const userSnapshot = await get(userRef);
+            
+            if (userSnapshot.exists()) {
+                // User exists, update last login time
+                const userData = userSnapshot.val();
+                
+                // Ensure user has a referral code
+                if (!userData.referralCode) {
+                    userData.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    await update(userRef, { referralCode: userData.referralCode });
+                }
+                
+                // Check if user was referred but hasn't received referral bonus yet
+                if (userData.referredBy && (userData.balance === 0 || userData.transactions.length === 0)) {
+                    // Give 20 GREEN coins for using referral code
+                    userData.balance = 20.000000;
+                    userData.transactions = [`Received 20 GREEN coins for using referral code`];
+                    // Update user record with referral bonus
+                    await update(userRef, { 
+                        balance: userData.balance,
+                        transactions: userData.transactions
+                    });
+                    
+                    // Give referral bonus to referrer
+                    giveReferralBonus(userData.referredBy);
+                }
+                
+                await update(userRef, {
+                    lastLogin: Date.now(),
+                    telegramUsername: telegramUsername // Update username in case it changed
+                });
+                currentUser = userData;
+                showApp();
+            } else {
+                // User doesn't exist, create new user
+                const newUserData = {
+                    uid: uid,
+                    telegramId: telegramId,
+                    telegramUsername: telegramUsername,
+                    username: telegramUsername,
+                    balance: 0.000000,
+                    todayMined: 0.000000,
+                    totalMined: 0.000000,
+                    level: 0,
+                    xp: 0,
+                    joinDate: Date.now(),
+                    lastLogin: Date.now(),
+                    transactions: [],
+                    miningStartTime: null,
+                    kycStatus: "Not Verified",
+                    referralCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+                    dailyQuests: {
+                        date: new Date().toISOString().split('T')[0],
+                        mineFor30Minutes: false,
+                        shareOnSocial: false,
+                        referFriend: false,
+                        completeKYC: false
+                    }
+                };
+                
+                await set(userRef, newUserData);
+                currentUser = newUserData;
+                showApp();
+            }
+        } catch (error) {
+            console.error("Telegram login error:", error);
+            nodes.authError.textContent = `Login failed: ${error.message || 'Unknown error'}`;
+        }
+    }
+    
 
     
 
@@ -1258,62 +1426,27 @@
     }
     
     // --- GLOBAL STATS ---
-    function updateGlobalStats() {
-        // Simulated global stats
-        nodes.totalUsersEl.textContent = "840,424";
-        nodes.totalPostsEl.textContent = "4,224,651";
-        nodes.totalDistributedEl.textContent = "35,764,491";
-    }
-    
     // --- EVENT BINDINGS ---
-    nodes.loginForm.addEventListener('submit', (e) => {
+    nodes.telegramLoginForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const email = getEl('login-email')?.value?.trim();
-        const password = getEl('login-password')?.value;
+        const telegramUsername = nodes.telegramUsername?.value?.trim();
         
-        if (!email || !password) {
-            nodes.authError.textContent = "Please enter both email and password.";
+        if (!telegramUsername) {
+            nodes.authError.textContent = "Please enter your Telegram username.";
             return;
         }
         
-        loginUser(email, password);
+        loginWithTelegram(telegramUsername);
     });
     
-    nodes.registerForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = getEl('register-email')?.value?.trim();
-        const password = getEl('register-password')?.value;
-        const username = getEl('register-username')?.value?.trim() || 'User';
-        const referralCode = getEl('register-referral')?.value?.trim();
-        
-        // Validate required fields
-        if (!email || !password || !username) {
-            nodes.registerError.textContent = "Please fill in all required fields.";
-            return;
-        }
-        
-        // Store referral code in localStorage
-        if (referralCode) {
-            localStorage.setItem('referralCode', referralCode);
-        }
-        
-        registerUser(email, password, username);
-    });
-    
-    if (nodes.showRegister) {
-        nodes.showRegister.addEventListener('click', (e) => {
-            e.preventDefault();
-            nodes.loginForm.classList.add('hidden');
-            nodes.registerForm.classList.remove('hidden');
+    // Check for Telegram WebApp on page load (in case DOMContentLoaded already fired)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            initTelegramWebApp();
         });
-    }
-    
-    if (nodes.showLogin) {
-        nodes.showLogin.addEventListener('click', (e) => {
-            e.preventDefault();
-            nodes.registerForm.classList.add('hidden');
-            nodes.loginForm.classList.remove('hidden');
-        });
+    } else {
+        // DOM already loaded
+        initTelegramWebApp();
     }
     
     if (nodes.logoutBtn) {
@@ -1355,7 +1488,7 @@
                 const titles = {
                     'dashboard': 'Dashboard',
                     'greening': 'Greening',
-                    'wallet': 'Wallet',
+                    'wallet': 'Airdrop',
                     'level': 'Level',
                     'quest': 'Quest',
                     'learn': 'Learn',
@@ -1424,7 +1557,7 @@
                     'dashboard': 'Dashboard',
                     'level': 'Level',
                     'quest': 'Quest',
-                    'wallet': 'Wallet',
+                    'wallet': 'Airdrop',
                     'referral': 'Referral',
                     'community': 'Community',
                     'leaderboard': 'Leaderboard',
@@ -1473,6 +1606,14 @@
             duration: 800,
             once: true
         });
+        
+        // Check for referral code in URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const referralCode = urlParams.get('start');
+        if (referralCode) {
+            // Store referral code in localStorage for later use during registration
+            localStorage.setItem('referralCode', referralCode);
+        }
         
         // Initialize default quest settings if they don't exist
         const questSettingsRef = ref(db, 'questSettings');
@@ -1830,7 +1971,82 @@
                 });
             }
         }
+        
+        // Handle copy referral link button in referral section
+        if (e.target.id === 'copy-referral-link-btn' || e.target.closest('#copy-referral-link-btn')) {
+            const referralCode = currentUser?.referralCode;
+            if (referralCode) {
+                const referralLink = `https://t.me/Greenefy_bot/Greenefy?start=${referralCode}`;
+                navigator.clipboard.writeText(referralLink).then(() => {
+                    // Show feedback
+                    const btn = getEl('copy-referral-link-btn');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="bx bx-check mr-2"></i>Copied!';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            }
+        }
+        
+        // Handle copy referral link button in profile section
+        if (e.target.id === 'copy-profile-referral-link-btn' || e.target.closest('#copy-profile-referral-link-btn')) {
+            const referralCode = currentUser?.referralCode;
+            if (referralCode) {
+                const referralLink = `https://t.me/Greenefy_bot/Greenefy?start=${referralCode}`;
+                navigator.clipboard.writeText(referralLink).then(() => {
+                    // Show feedback
+                    const btn = getEl('copy-profile-referral-link-btn');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="bx bx-check mr-2"></i>Copied!';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            }
+        }
     });
+    
+    // --- More Menu Logic ---
+    const moreMenuBtn = getEl('more-menu-btn');
+    const moreMenuPopup = getEl('more-menu-popup');
+    const closeMoreMenuBtn = getEl('close-more-menu');
+    
+    if (moreMenuBtn) {
+        moreMenuBtn.addEventListener('click', () => {
+            moreMenuPopup.classList.remove('hidden');
+        });
+    }
+    
+    if (closeMoreMenuBtn) {
+        closeMoreMenuBtn.addEventListener('click', () => {
+            moreMenuPopup.classList.add('hidden');
+        });
+    }
+    
+    // Close popup when a menu item is clicked
+    if (moreMenuPopup) {
+        moreMenuPopup.querySelectorAll('.nav-link-custom').forEach(link => {
+            link.addEventListener('click', () => {
+                moreMenuPopup.classList.add('hidden');
+            });
+        });
+    }
+    
+    // Add logout functionality to the logout button in More menu
+    const logoutBtnMenu = getEl('logout-btn-menu');
+    if (logoutBtnMenu) {
+        logoutBtnMenu.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                logoutUser();
+            }
+        });
+    }
   </script>
 </head>
 <body class="antialiased">
@@ -1857,82 +2073,24 @@
         <p class="text-gray-400 mt-2">Green Mining Platform</p>
       </div>
 
-      <!-- LOGIN -->
-      <form id="login-form">
+      <!-- Telegram Login -->
+      <form id="telegram-login-form">
         <div class="mb-5">
-          <label class="block text-sm font-medium mb-2 text-gray-300">Email Address</label>
+          <label class="block text-sm font-medium mb-2 text-gray-300">Telegram Username</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
-              <i class='bx bx-envelope text-gray-500'></i>
+              <i class='bx bxl-telegram text-gray-500'></i>
             </div>
-            <input id="login-email" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="email" required placeholder="you@example.com">
-          </div>
-        </div>
-        <div class="mb-6">
-          <label class="block text-sm font-medium mb-2 text-gray-300">Password</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
-              <i class='bx bx-lock text-gray-500'></i>
-            </div>
-            <input id="login-password" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="password" required placeholder="••••••••">
+            <input id="telegram-username" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="text" required placeholder="Enter your Telegram username">
           </div>
         </div>
         <button class="action-btn w-full mining-btn flex items-center justify-center mb-4 py-3 sm:py-4">
-          <i class='bx bx-log-in mr-2'></i>Sign In
+          <i class='bx bxl-telegram mr-2'></i>Login with Telegram
         </button>
-        <div class="text-center text-sm text-gray-400">
-          Don't have an account? 
-          <a href="#" id="show-register" class="font-semibold text-green-500 hover:underline">Create Account</a>
+        <div class="text-center text-sm text-gray-400 mt-4">
+          <p>Or login automatically if using Telegram Mini App</p>
         </div>
         <div id="auth-error" class="text-danger text-sm mt-4 text-center min-h-[24px] text-red-400"></div>
-      </form>
-
-      <!-- REGISTER -->
-      <form id="register-form" class="hidden">
-        <div class="mb-5">
-          <label class="block text-sm font-medium mb-2 text-gray-300">Full Name</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
-              <i class='bx bx-user text-gray-500'></i>
-            </div>
-            <input id="register-username" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="text" required placeholder="Enter your name">
-          </div>
-        </div>
-        <div class="mb-5">
-          <label class="block text-sm font-medium mb-2 text-gray-300">Email Address</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
-              <i class='bx bx-envelope text-gray-500'></i>
-            </div>
-            <input id="register-email" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="email" required placeholder="you@example.com">
-          </div>
-        </div>
-        <div class="mb-5">
-          <label class="block text-sm font-medium mb-2 text-gray-300">Referral Code (Optional)</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
-              <i class='bx bx-gift text-gray-500'></i>
-            </div>
-            <input id="register-referral" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="text" placeholder="Enter referral code">
-          </div>
-        </div>
-        <div class="mb-6">
-          <label class="block text-sm font-medium mb-2 text-gray-300">Password</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
-              <i class='bx bx-lock text-gray-500'></i>
-            </div>
-            <input id="register-password" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="password" required placeholder="••••••••">
-          </div>
-        </div>
-        <button class="action-btn w-full mining-btn flex items-center justify-center mb-4 py-3 sm:py-4">
-          <i class='bx bx-user-plus mr-2'></i>Create Account
-        </button>
-        <div class="text-center text-sm text-gray-400">
-          Already have an account? 
-          <a href="#" id="show-login" class="font-semibold text-green-500 hover:underline">Sign In</a>
-        </div>
-        <div id="register-error" class="text-danger text-sm mt-4 text-center min-h-[24px] text-red-400"></div>
       </form>
     </div>
   </section>
@@ -1968,7 +2126,7 @@
             <i class='bx bx-leaf mr-3'></i>Greening
           </a>
           <a class="nav-link-custom block p-3" data-target="wallet">
-            <i class='bx bx-wallet mr-3'></i>Wallet
+            <i class='bx bx-gift mr-3'></i>Airdrop
           </a>
           
           <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 mt-6">Growth</div>
@@ -2065,7 +2223,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
             <!-- Card 3: User Level -->
             <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="200">
               <div class="flex items-center">
@@ -2111,57 +2269,7 @@
               </div>
             </div>
 
-            <!-- Card 6: KYC Status -->
-            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="500">
-              <div class="flex items-center">
-                <div class="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center mr-3">
-                  <i class='bx bx-shield-quarter text-yellow-500'></i>
-                </div>
-                <div>
-                  <div class="text-xs text-gray-400">KYC Status</div>
-                  <div id="kyc-status" class="kyc-badge px-2 py-1 rounded text-xs font-medium">Not Verified</div>
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <!-- Global Stats -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="100">
-              <div class="flex items-center">
-                <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center mr-3">
-                  <i class='bx bx-group text-green-500'></i>
-                </div>
-                <div>
-                  <div class="text-xs text-gray-400">Total Users</div>
-                  <div id="total-users" class="text-xl font-bold">840,424</div>
-                </div>
-              </div>
-            </div>
-            
-            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="200">
-              <div class="flex items-center">
-                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center mr-3">
-                  <i class='bx bx-share-alt text-blue-500'></i>
-                </div>
-                <div>
-                  <div class="text-xs text-gray-400">Shared Posts</div>
-                  <div id="total-posts" class="text-xl font-bold">4,224,651</div>
-                </div>
-              </div>
-            </div>
-            
-            <div class="card p-3 sm:p-5 stat-card" data-aos="fade-up" data-aos-delay="300">
-              <div class="flex items-center">
-                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center mr-3">
-                  <i class='bx bx-coin text-purple-500'></i>
-                </div>
-                <div>
-                  <div class="text-xs text-gray-400">GREEN Distributed</div>
-                  <div id="total-distributed" class="text-xl font-bold">35,764,491</div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- Mining Controls -->
@@ -2193,16 +2301,6 @@
             </div>
           </div>
 
-          <!-- Recent Transactions -->
-          <div class="card p-4 sm:p-6" data-aos="fade-up">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="font-bold text-lg">Recent Transactions</h3>
-              <span class="text-sm text-gray-400"><span id="tx-count">0</span> transactions</span>
-            </div>
-            <div class="overflow-hidden">
-              <ul id="transaction-history" class="divide-y divide-gray-800"></ul>
-            </div>
-          </div>
         </section>
 
         <!-- Greening -->
@@ -2235,26 +2333,42 @@
           </div>
         </section>
 
-        <!-- Wallet -->
+        <!-- Airdrop -->
         <section id="wallet" class="content-section hidden">
-          <div class="card p-8 text-center" data-aos="fade-up">
-            <div class="w-16 h-16 bg-green-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <i class='bx bx-wallet text-2xl text-green-500'></i>
+          <div class="card p-8 text-center relative" data-aos="fade-up">
+            <!-- Blurry overlay -->
+            <div class="absolute inset-0 bg-dark/80 backdrop-blur-sm rounded-2xl flex items-center justify-center z-10">
+              <div class="text-center p-6">
+                <div class="w-16 h-16 bg-green-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <i class='bx bx-gift text-2xl text-green-500'></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2 text-green-500">Coming in 2026</h3>
+                <p class="text-gray-300 max-w-md mx-auto">
+                  Airdrop coming in 2026. Stay tuned!
+                </p>
+              </div>
             </div>
-            <h3 class="text-xl font-bold mb-2">Wallet</h3>
-            <div class="text-2xl font-bold my-4">
-              <span id="wallet-balance-display">0.000000 GREEN</span>
-            </div>
-            <p class="text-gray-400 max-w-md mx-auto mb-6">
-              Your GREEN tokens are securely stored in your wallet. Wallet features coming soon!
-            </p>
-            <div class="flex justify-center gap-4 mt-6">
-              <button class="action-btn px-6">
-                <i class='bx bx-transfer mr-2'></i>Send
-              </button>
-              <button class="action-btn mining-btn px-6">
-                <i class='bx bx-download mr-2'></i>Receive
-              </button>
+            
+            <!-- Original content (blurred behind overlay) -->
+            <div class="blur-sm opacity-50">
+              <div class="w-16 h-16 bg-green-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class='bx bx-gift text-2xl text-green-500'></i>
+              </div>
+              <h3 class="text-xl font-bold mb-2">Airdrop</h3>
+              <div class="text-2xl font-bold my-4">
+                <span id="wallet-balance-display">0.000000 GREEN</span>
+              </div>
+              <p class="text-gray-400 max-w-md mx-auto mb-6">
+                Participate in our airdrop events to earn free GREEN tokens and other rewards.
+              </p>
+              <div class="flex justify-center gap-4 mt-6">
+                <button class="action-btn px-6" disabled>
+                  <i class='bx bx-transfer mr-2'></i>Send
+                </button>
+                <button class="action-btn mining-btn px-6" disabled>
+                  <i class='bx bx-download mr-2'></i>Receive
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -2386,18 +2500,21 @@
                 <i class='bx bx-copy mr-2'></i>Copy Code
               </button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            <div class="bg-gray-800/50 rounded-xl p-4 max-w-md mx-auto mb-6">
+              <div class="text-sm text-gray-400 mb-2">Your Referral Link</div>
+              <div id="referral-link" class="font-mono text-sm font-bold break-words">N/A</div>
+              <button id="copy-referral-link-btn" class="action-btn w-full mt-3">
+                <i class='bx bx-copy mr-2'></i>Copy Link
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
               <div class="card p-4">
-                <div class="text-2xl font-bold text-green-500">10%</div>
-                <div class="text-sm text-gray-400 mt-1">First Level</div>
+                <div class="text-2xl font-bold text-green-500">10 GREEN</div>
+                <div class="text-sm text-gray-400 mt-1">For Referrer</div>
               </div>
               <div class="card p-4">
-                <div class="text-2xl font-bold text-blue-500">5%</div>
-                <div class="text-sm text-gray-400 mt-1">Second Level</div>
-              </div>
-              <div class="card p-4">
-                <div class="text-2xl font-bold text-purple-500">2%</div>
-                <div class="text-sm text-gray-400 mt-1">Third Level</div>
+                <div class="text-2xl font-bold text-blue-500">20 GREEN</div>
+                <div class="text-sm text-gray-400 mt-1">For Referred User</div>
               </div>
             </div>
           </div>
@@ -2483,12 +2600,8 @@
             </p>
             <div class="max-w-md mx-auto text-left">
               <div class="card p-4 mb-4">
-                <div class="text-sm text-gray-400 mb-1">Username</div>
-                <div id="profile-username" class="font-bold"></div>
-              </div>
-              <div class="card p-4 mb-4">
-                <div class="text-sm text-gray-400 mb-1">Email</div>
-                <div id="profile-email" class="font-bold"></div>
+                <div class="text-sm text-gray-400 mb-1">Telegram Username</div>
+                <div id="profile-telegram-username" class="font-bold"></div>
               </div>
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">Level</div>
@@ -2506,12 +2619,20 @@
                 </button>
               </div>
               <div class="card p-4 mb-4">
-                <div class="text-sm text-gray-400 mb-1">Member Since</div>
-                <div class="font-bold">October 2025</div>
+                <div class="text-sm text-gray-400 mb-1">Referral Link</div>
+                <div id="profile-referral-link" class="font-mono text-sm font-bold text-green-500 break-words"></div>
+                <button id="copy-profile-referral-link-btn" class="action-btn w-full mt-2 text-sm">
+                  <i class='bx bx-copy mr-2'></i>Copy Referral Link
+                </button>
               </div>
-              <button class="action-btn w-full mt-4">
-                <i class='bx bx-edit mr-2'></i>Edit Profile
-              </button>
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">Member Since</div>
+                <div id="profile-join-date" class="font-bold"></div>
+              </div>
+              <div class="card p-4 mb-4">
+                <div class="text-sm text-gray-400 mb-1">KYC Status</div>
+                <div id="profile-kyc-status" class="kyc-badge px-2 py-1 rounded text-xs font-medium">Not Verified</div>
+              </div>
             </div>
           </div>
         </section>
@@ -2596,56 +2717,67 @@
           </div>
         </section>
 
-        <footer class="mt-8 text-center text-sm text-gray-500 pb-4" data-aos="fade-up">
-          Greenefy &copy; 2025 - Green Mining Platform
-        </footer>
+
       </main>
     </div>
     
     <!-- Mobile Navigation -->
     <div class="mobile-nav md:hidden">
-      <div class="flex overflow-x-auto py-2 px-4 scrollbar-hide">
+      <div class="flex justify-around w-full">
         <a class="nav-link-custom p-2 text-center flex-shrink-0 active" data-target="dashboard">
           <i class='bx bx-home-alt text-xl block'></i>
           <span class="text-xs">Home</span>
-        </a>
-        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="level">
-          <i class='bx bx-trophy text-xl block'></i>
-          <span class="text-xs">Level</span>
         </a>
         <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="quest">
           <i class='bx bx-task text-xl block'></i>
           <span class="text-xs">Quest</span>
         </a>
         <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="wallet">
-          <i class='bx bx-wallet text-xl block'></i>
-          <span class="text-xs">Wallet</span>
-        </a>
-        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="referral">
-          <i class='bx bx-user-plus text-xl block'></i>
-          <span class="text-xs">Referral</span>
-        </a>
-        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="community">
-          <i class='bx bx-group text-xl block'></i>
-          <span class="text-xs">Community</span>
-        </a>
-        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="leaderboard">
-          <i class='bx bx-medal text-xl block'></i>
-          <span class="text-xs">Leaderboard</span>
-        </a>
-        <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="notifications">
-          <i class='bx bx-bell text-xl block'></i>
-          <span class="text-xs">Notifications</span>
-          <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full hidden" id="mobile-notification-dot"></span>
+          <i class='bx bx-gift text-xl block'></i>
+          <span class="text-xs">Airdrop</span>
         </a>
         <a class="nav-link-custom p-2 text-center flex-shrink-0" data-target="profile">
           <i class='bx bx-user text-xl block'></i>
           <span class="text-xs">Profile</span>
         </a>
+        <a id="more-menu-btn" class="nav-link-custom p-2 text-center flex-shrink-0 cursor-pointer">
+          <i class='bx bx-grid-alt text-xl block'></i>
+          <span class="text-xs">More</span>
+        </a>
       </div>
     </div>
-    
 
+    <div id="more-menu-popup" class="hidden fixed top-0 left-0 right-0 z-[110] p-4 animate__animated animate__slideInDown" style="padding-top: calc(75px + env(safe-area-inset-top));">
+        <div class="card p-4">
+            <div class="space-y-2">
+                <a class="nav-link-custom p-3 flex items-center" data-target="level">
+                    <i class='bx bx-trophy text-xl mr-3'></i>
+                    <span>Level</span>
+                </a>
+                <a class="nav-link-custom p-3 flex items-center" data-target="referral">
+                    <i class='bx bx-user-plus text-xl mr-3'></i>
+                    <span>Referral</span>
+                </a>
+                <a class="nav-link-custom p-3 flex items-center" data-target="community">
+                    <i class='bx bx-group text-xl mr-3'></i>
+                    <span>Community</span>
+                </a>
+                <a class="nav-link-custom p-3 flex items-center" data-target="leaderboard">
+                    <i class='bx bx-medal text-xl mr-3'></i>
+                    <span>Leaderboard</span>
+                </a>
+                <a class="nav-link-custom p-3 flex items-center" data-target="notifications">
+                    <i class='bx bx-bell text-xl mr-3'></i>
+                    <span>Notifications</span>
+                </a>
+                <a id="logout-btn-menu" class="nav-link-custom p-3 flex items-center text-red-500">
+                    <i class='bx bx-log-out text-xl mr-3'></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+            <button id="close-more-menu" class="action-btn w-full mt-4 bg-gray-700">Close</button>
+        </div>
+    </div>
   </section>
 </body>
 </html>
