@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -358,6 +359,10 @@
       pointer-events: none;
     }
     
+    #auth-section.hidden {
+      display: none !important;
+    }
+    
     .scrollbar-hide::-webkit-scrollbar {
       display: none;
     }
@@ -426,8 +431,10 @@
     
     // Telegram WebApp Integration
     function initTelegramWebApp() {
+        console.log("Initializing Telegram WebApp");
         // Check if we're running in Telegram
         if (window.Telegram && window.Telegram.WebApp) {
+            console.log("Telegram WebApp API detected");
             const webApp = window.Telegram.WebApp;
             
             // Expand the web app to full height
@@ -435,11 +442,22 @@
             
             // Get user information
             const user = webApp.initDataUnsafe.user;
+            console.log("Telegram user data:", user);
             
             if (user) {
+                console.log("Telegram user found, attempting auto-login");
                 // Auto-login with Telegram user data
                 const telegramUsername = user.username || `${user.first_name}${user.last_name ? ` ${user.last_name}` : ''}`;
                 const telegramId = user.id;
+                
+                console.log("Telegram username:", telegramUsername);
+                console.log("Telegram ID:", telegramId);
+                
+                // Hide manual login form and show auto-login info
+                const manualLoginSection = getEl('manual-login-section');
+                const telegramAutoLoginInfo = getEl('telegram-auto-login-info');
+                if (manualLoginSection) manualLoginSection.classList.add('hidden');
+                if (telegramAutoLoginInfo) telegramAutoLoginInfo.classList.remove('hidden');
                 
                 // Fill the username field for visual confirmation
                 if (nodes.telegramUsername) {
@@ -447,6 +465,7 @@
                 }
                 
                 // Login automatically
+                console.log("Attempting Telegram login with Firebase");
                 loginWithTelegram(telegramUsername, telegramId);
                 
                 // Show app section
@@ -454,7 +473,16 @@
                 nodes.appSection.classList.remove('hidden');
                 
                 return true;
+            } else {
+                console.log("No Telegram user data found");
             }
+        } else {
+            console.log("Telegram WebApp API not detected");
+            // Show manual login form when not in Telegram
+            const manualLoginSection = getEl('manual-login-section');
+            const telegramAutoLoginInfo = getEl('telegram-auto-login-info');
+            if (manualLoginSection) manualLoginSection.classList.remove('hidden');
+            if (telegramAutoLoginInfo) telegramAutoLoginInfo.classList.add('hidden');
         }
         
         return false;
@@ -794,6 +822,8 @@
     function updateAppUI() {
         if (!currentUser) return;
         
+        console.log("Updating UI with currentUser data:", currentUser);
+        
         // Check if user is banned
         if (currentUser.banned) {
             showBanScreen();
@@ -828,72 +858,67 @@
             walletBalanceEl.textContent = `${balanceFormatted} GREEN`;
         }
         
-        // Update referral info in profile section
-        const referralCodeEl = getEl('referral-code');
-        if (referralCodeEl) {
-            referralCodeEl.textContent = currentUser.referralCode || "N/A";
-        }
+        // Referral code display removed as per user request
         
-        // Update referral info in referral section
-        const referralCodeReferralEl = getEl('referral-code-referral');
-        if (referralCodeReferralEl) {
-            referralCodeReferralEl.textContent = currentUser.referralCode || "N/A";
-        }
+        // Referral code and link display removed as per user request
         
-        // Update referral link in referral section
-        const referralLinkEl = getEl('referral-link');
-        if (referralLinkEl) {
-            if (currentUser.referralCode) {
-                referralLinkEl.textContent = `https://t.me/Greenefy_bot/Greenefy?start=${currentUser.referralCode}`;
-            } else {
-                referralLinkEl.textContent = "N/A";
-            }
-        }
-        
-        // Update referral link in profile section
-        const profileReferralLinkEl = getEl('profile-referral-link');
-        if (profileReferralLinkEl) {
-            if (currentUser.referralCode) {
-                profileReferralLinkEl.textContent = `https://t.me/Greenefy_bot/Greenefy?start=${currentUser.referralCode}`;
-            } else {
-                profileReferralLinkEl.textContent = "N/A";
-            }
-        }
+        // Referral link section removed as per user request
         
         // Update profile info
         const profileTelegramUsernameEl = getEl('profile-telegram-username');
         if (profileTelegramUsernameEl) {
-            profileTelegramUsernameEl.textContent = currentUser.telegramUsername || currentUser.username || "N/A";
+            const telegramUsername = currentUser.telegramUsername || currentUser.username || "N/A";
+            profileTelegramUsernameEl.textContent = telegramUsername;
+            console.log("Updating Telegram username to:", telegramUsername);
+        } else {
+            console.log("Profile Telegram username element not found");
         }
         
         // Update join date
         const profileJoinDateEl = getEl('profile-join-date');
         if (profileJoinDateEl && currentUser.joinDate) {
             const joinDate = new Date(currentUser.joinDate);
-            profileJoinDateEl.textContent = joinDate.toLocaleDateString();
+            const joinDateText = joinDate.toLocaleDateString();
+            profileJoinDateEl.textContent = joinDateText;
+            console.log("Updating join date to:", joinDateText);
         } else if (profileJoinDateEl) {
             profileJoinDateEl.textContent = "N/A";
+            console.log("Setting join date to N/A");
+        } else {
+            console.log("Profile join date element not found");
         }
         
         // Update profile level and XP
         const profileLevelEl = getEl('profile-level');
         if (profileLevelEl) {
             const level = Math.floor((parseInt(currentUser.xp || 0)) / 2000);
-            profileLevelEl.textContent = `Level ${level || 0}`;
+            const levelText = `Level ${level || 0}`;
+            profileLevelEl.textContent = levelText;
+            console.log("Updating level to:", levelText);
+        } else {
+            console.log("Profile level element not found");
         }
         
         const profileXpEl = getEl('profile-xp');
         if (profileXpEl) {
-            profileXpEl.textContent = `${currentUser.xp || 0} XP (2000 XP per level)`;
+            const xpText = `${currentUser.xp || 0} XP (2000 XP per level)`;
+            profileXpEl.textContent = xpText;
+            console.log("Updating XP to:", xpText);
+        } else {
+            console.log("Profile XP element not found");
         }
         
         // Update profile KYC status
         const profileKycStatusEl = getEl('profile-kyc-status');
         if (profileKycStatusEl) {
-            profileKycStatusEl.textContent = currentUser.kycStatus || "Not Verified";
-            profileKycStatusEl.className = currentUser.kycStatus === "Verified" ? 
+            const kycStatus = currentUser.kycStatus || "Not Verified";
+            profileKycStatusEl.textContent = kycStatus;
+            profileKycStatusEl.className = kycStatus === "Verified" ? 
                 "kyc-badge px-2 py-1 rounded text-xs font-medium" : 
                 "bg-red-500/20 border border-red-500/30 text-red-400 px-2 py-1 rounded text-xs font-medium";
+            console.log("Updating KYC status to:", kycStatus);
+        } else {
+            console.log("Profile KYC status element not found");
         }
         
         // Update mining rate display
@@ -1108,6 +1133,7 @@
     
     // --- AUTH FLOW ---
     function showApp() {
+        console.log("showApp called, hiding auth section and showing app section");
         nodes.authSection.classList.add('hidden');
         nodes.appSection.classList.remove('hidden');
         
@@ -1118,7 +1144,12 @@
         nodes.pageTitle.textContent = 'Dashboard';
         
         // Update UI with user data
-        updateAppUI();
+        // Add a small delay to ensure DOM is fully ready
+        console.log("Scheduling updateAppUI call");
+        setTimeout(() => {
+            console.log("Calling updateAppUI");
+            updateAppUI();
+        }, 100);
         
         // Don't start mining automatically - user must manually start
         
@@ -1356,6 +1387,8 @@
     // New function for Telegram login
     async function loginWithTelegram(telegramUsername, telegramId = null) {
         try {
+            console.log("Login with Telegram called with:", { telegramUsername, telegramId });
+            
             // Validate input
             if (!telegramUsername) {
                 nodes.authError.textContent = "Please enter your Telegram username.";
@@ -1364,18 +1397,23 @@
             
             // Use Telegram ID if available, otherwise generate based on username
             const uid = telegramId ? `telegram_${telegramId}` : `telegram_${telegramUsername}`;
+            console.log("Generated UID:", uid);
             
             // Get user data from database
+            console.log("Fetching user data from Firebase with UID:", uid);
             const userRef = ref(db, `users/${uid}`);
             const userSnapshot = await get(userRef);
+            console.log("User snapshot exists:", userSnapshot.exists());
             
             if (userSnapshot.exists()) {
                 // User exists, update last login time
                 const userData = userSnapshot.val();
+                console.log("User data retrieved from Firebase:", userData);
                 
                 // Ensure user has a referral code
                 if (!userData.referralCode) {
                     userData.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    console.log("Generated new referral code for existing user:", userData.referralCode);
                     await update(userRef, { referralCode: userData.referralCode });
                 }
                 
@@ -1400,10 +1438,15 @@
                     giveReferralBonus(userData.referredBy);
                 }
                 
+                // Update user data with Telegram information
+                userData.telegramUsername = telegramUsername;
+                userData.lastLogin = Date.now();
+                
                 await update(userRef, {
                     lastLogin: Date.now(),
                     telegramUsername: telegramUsername // Update username in case it changed
                 });
+                console.log("Setting currentUser with Telegram data:", userData);
                 currentUser = userData;
                 showApp();
             } else {
@@ -1430,6 +1473,9 @@
                     }
                 }
                 
+                const userReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                console.log("Generated referral code for new Telegram user:", userReferralCode);
+                
                 const newUserData = {
                     uid: uid,
                     telegramId: telegramId,
@@ -1445,7 +1491,7 @@
                     transactions: [],
                     miningStartTime: null,
                     kycStatus: "Not Verified",
-                    referralCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+                    referralCode: userReferralCode,
                     referredBy: referredBy || null,
                     dailyQuests: {
                         date: new Date().toISOString().split('T')[0],
@@ -1462,6 +1508,9 @@
                     newUserData.transactions = [`Received 20 GREEN coins for using referral code`];
                 }
                 
+                // Ensure telegramUsername is properly set
+                newUserData.telegramUsername = telegramUsername;
+                
                 await set(userRef, newUserData);
                 
                 // Give referral bonus to referrer if applicable
@@ -1469,6 +1518,7 @@
                     await giveReferralBonus(referrerId);
                 }
                 
+                console.log("Setting currentUser with new Telegram user data:", newUserData);
                 currentUser = newUserData;
                 showApp();
             }
@@ -1516,13 +1566,18 @@
     });
     
     // Check for Telegram WebApp on page load (in case DOMContentLoaded already fired)
+    console.log("Document ready state:", document.readyState);
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
-            initTelegramWebApp();
+            console.log("DOMContentLoaded event fired");
+            // Add a small delay to ensure Telegram WebApp is fully loaded
+            setTimeout(() => initTelegramWebApp(), 500);
         });
     } else {
         // DOM already loaded
-        initTelegramWebApp();
+        console.log("DOM already loaded, initializing Telegram WebApp");
+        // Add a small delay to ensure Telegram WebApp is fully loaded
+        setTimeout(() => initTelegramWebApp(), 500);
     }
     
     if (nodes.logoutBtn) {
@@ -1608,6 +1663,11 @@
                     // Update quest UI to reflect completed quests
                     updateQuestUI();
                 }
+                // Update profile UI when navigating to profile section
+                if (target === 'profile') {
+                    console.log("Navigating to profile section, updating UI");
+                    updateAppUI();
+                }
             }
         });
     });
@@ -1673,6 +1733,11 @@
                     });
                     // Update quest UI to reflect completed quests
                     updateQuestUI();
+                }
+                // Update profile UI when navigating to profile section
+                if (target === 'profile') {
+                    console.log("Navigating to profile section via mobile, updating UI");
+                    updateAppUI();
                 }
             }
         });
@@ -2052,6 +2117,8 @@
         
 
         
+        // Copy referral link button removed as per user request
+        
         // Handle copy referral link button in referral section
         if (e.target.id === 'copy-referral-link-btn' || e.target.closest('#copy-referral-link-btn')) {
             const referralCode = currentUser?.referralCode;
@@ -2067,26 +2134,10 @@
                     }, 2000);
                 }).catch(err => {
                     console.error('Failed to copy: ', err);
+                    alert('Failed to copy referral link. Please try again.');
                 });
-            }
-        }
-        
-        // Handle copy referral link button in profile section
-        if (e.target.id === 'copy-profile-referral-link-btn' || e.target.closest('#copy-profile-referral-link-btn')) {
-            const referralCode = currentUser?.referralCode;
-            if (referralCode) {
-                const referralLink = `https://t.me/Greenefy_bot/Greenefy?start=${referralCode}`;
-                navigator.clipboard.writeText(referralLink).then(() => {
-                    // Show feedback
-                    const btn = getEl('copy-profile-referral-link-btn');
-                    const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i class="bx bx-check mr-2"></i>Copied!';
-                    setTimeout(() => {
-                        btn.innerHTML = originalText;
-                    }, 2000);
-                }).catch(err => {
-                    console.error('Failed to copy: ', err);
-                });
+            } else {
+                alert('Referral code not available. Please refresh the page and try again.');
             }
         }
     });
@@ -2155,20 +2206,22 @@
 
       <!-- Telegram Login -->
       <form id="telegram-login-form">
-        <div class="mb-5">
-          <label class="block text-sm font-medium mb-2 text-gray-300">Telegram Username</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
-              <i class='bx bxl-telegram text-gray-500'></i>
+        <div id="manual-login-section">
+          <div class="mb-5">
+            <label class="block text-sm font-medium mb-2 text-gray-300">Telegram Username</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 sm:pl-4 pointer-events-none">
+                <i class='bx bxl-telegram text-gray-500'></i>
+              </div>
+              <input id="telegram-username" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="text" required placeholder="Enter your Telegram username">
             </div>
-            <input id="telegram-username" class="form-control w-full pl-10 sm:pl-12 py-3 sm:py-4" type="text" required placeholder="Enter your Telegram username">
           </div>
+          <button class="action-btn w-full mining-btn flex items-center justify-center mb-4 py-3 sm:py-4">
+            <i class='bx bxl-telegram mr-2'></i>Login with Telegram
+          </button>
         </div>
-        <button class="action-btn w-full mining-btn flex items-center justify-center mb-4 py-3 sm:py-4">
-          <i class='bx bxl-telegram mr-2'></i>Login with Telegram
-        </button>
-        <div class="text-center text-sm text-gray-400 mt-4">
-          <p>Or login automatically if using Telegram Mini App</p>
+        <div id="telegram-auto-login-info" class="text-center text-sm text-green-400 mt-4 hidden">
+          <p>Logging in automatically with Telegram...</p>
         </div>
         <div id="auth-error" class="text-danger text-sm mt-4 text-center min-h-[24px] text-red-400"></div>
       </form>
@@ -2497,14 +2550,19 @@
               Invite friends to join Greenefy and earn rewards for each referral.
             </p>
 
+            <div class="card p-4 mb-6 max-w-md mx-auto">
+              <button id="copy-referral-link-btn" class="action-btn w-full text-sm">
+                <i class='bx bx-copy mr-2'></i>Copy Referral Link
+              </button>
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
               <div class="card p-4">
-                <div class="text-2xl font-bold text-green-500">10 GREEN</div>
+                <div class="text-2xl font-bold text-green-500">20 GREEN</div>
                 <div class="text-sm text-gray-400 mt-1">For Referrer</div>
               </div>
               <div class="card p-4">
-                <div class="text-2xl font-bold text-blue-500">20 GREEN</div>
+                <div class="text-2xl font-bold text-blue-500">10 GREEN</div>
                 <div class="text-sm text-gray-400 mt-1">For Referred User</div>
               </div>
             </div>
@@ -2592,30 +2650,20 @@
             <div class="max-w-md mx-auto text-left">
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">Telegram Username</div>
-                <div id="profile-telegram-username" class="font-bold"></div>
+                <div id="profile-telegram-username" class="font-bold">N/A</div>
               </div>
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">Level</div>
-                <div id="profile-level" class="font-bold text-green-500"></div>
+                <div id="profile-level" class="font-bold text-green-500">Level 0</div>
               </div>
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">XP</div>
-                <div id="profile-xp" class="font-bold"></div>
+                <div id="profile-xp" class="font-bold">0 XP</div>
               </div>
-              <div class="card p-4 mb-4">
-                <div class="text-sm text-gray-400 mb-1">Referral Code</div>
-                <div id="referral-code" class="font-mono font-bold text-green-500"></div>
-              </div>
-              <div class="card p-4 mb-4">
-                <div class="text-sm text-gray-400 mb-1">Referral Link</div>
-                <div id="profile-referral-link" class="font-mono text-sm font-bold text-green-500 break-words"></div>
-                <button id="copy-profile-referral-link-btn" class="action-btn w-full mt-2 text-sm">
-                  <i class='bx bx-copy mr-2'></i>Copy Referral Link
-                </button>
-              </div>
+              <!-- Referral Code display removed as per user request -->
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">Member Since</div>
-                <div id="profile-join-date" class="font-bold"></div>
+                <div id="profile-join-date" class="font-bold">N/A</div>
               </div>
               <div class="card p-4 mb-4">
                 <div class="text-sm text-gray-400 mb-1">KYC Status</div>
