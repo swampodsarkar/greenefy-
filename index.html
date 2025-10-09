@@ -516,28 +516,37 @@
     // --- DOM NODES ---
     const getEl = (id) => document.getElementById(id);
     const nodes = {
-        authSection: getEl('auth-section'),
-        appSection: getEl('app-section'),
-        telegramLoginForm: getEl('telegram-login-form'),
-        telegramUsername: getEl('telegram-username'),
-        authError: getEl('auth-error'),
-        navLinks: document.querySelectorAll('.nav-link-custom'),
-        sections: document.querySelectorAll('.content-section'),
-        displayUsername: getEl('display-username'),
-        displayEmail: getEl('display-email'),
-        logoutBtn: getEl('logout-btn'),
-        pageTitle: getEl('page-title'),
-        greenBalanceEl: getEl('green-balance'),
-        transactionHistoryEl: getEl('transaction-history'),
-        txCountEl: getEl('tx-count'),
-        miningAnimation: getEl('mining-animation'),
-        miningIcon: getEl('mining-icon'),
-        userLevelEl: getEl('user-level'),
-        userXPEl: getEl('user-xp'),
-        levelProgressEl: getEl('level-progress'),
-        kycStatusEl: getEl('kyc-status'),
+        // Will be populated after DOM loads
     };
-    
+
+    // Populate nodes after DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+        nodes.authSection = getEl('auth-section');
+        nodes.appSection = getEl('app-section');
+        nodes.telegramLoginForm = getEl('telegram-login-form');
+        nodes.telegramUsername = getEl('telegram-username');
+        nodes.authError = getEl('auth-error');
+        nodes.navLinks = document.querySelectorAll('.nav-link-custom');
+        nodes.sections = document.querySelectorAll('.content-section');
+        nodes.displayUsername = getEl('display-username');
+        nodes.displayEmail = getEl('display-email');
+        nodes.logoutBtn = getEl('logout-btn');
+        nodes.pageTitle = getEl('page-title');
+        nodes.greenBalanceEl = getEl('green-balance');
+        nodes.transactionHistoryEl = getEl('transaction-history');
+        nodes.txCountEl = getEl('tx-count');
+        nodes.miningAnimation = getEl('mining-animation');
+        nodes.miningIcon = getEl('mining-icon');
+        nodes.userLevelEl = getEl('user-level');
+        nodes.userXPEl = getEl('user-xp');
+        nodes.levelProgressEl = getEl('level-progress');
+        nodes.kycStatusEl = getEl('kyc-status');
+        
+        // 🩵 Fix 5: Telegram WebApp থেকে লগইন ট্রিগার করো
+        console.log("🟣 Document loaded, initializing Telegram...");
+        initTelegramWebApp();
+    });
+
     // --- DATA UTILS ---
     function initializeNewUserData(uid, email, username, referredBy = null) {
         const userData = {
@@ -820,7 +829,20 @@
     
     // --- UI RENDERING ---
     function updateAppUI() {
-        if (!currentUser) return;
+      if (!currentUser) {
+        console.log("updateAppUI: currentUser missing");
+        return;
+      }
+      console.log("🟢 updateAppUI currentUser:", currentUser);
+
+      const username = currentUser.telegramUsername || currentUser.username || "N/A";
+      const usernameElement = document.getElementById("display-username");
+
+      if (usernameElement) {
+        usernameElement.textContent = username;
+      } else {
+        console.log("⚠️ display-username element not found");
+      }
         
         console.log("Updating UI with currentUser data:", currentUser);
         
@@ -857,12 +879,6 @@
         if (walletBalanceEl) {
             walletBalanceEl.textContent = `${balanceFormatted} GREEN`;
         }
-        
-        // Referral code display removed as per user request
-        
-        // Referral code and link display removed as per user request
-        
-        // Referral link section removed as per user request
         
         // Update profile info
         const profileTelegramUsernameEl = getEl('profile-telegram-username');
@@ -1386,158 +1402,149 @@
     
     // New function for Telegram login
     async function loginWithTelegram(telegramUsername, telegramId = null) {
-        try {
-            console.log("Login with Telegram called with:", { telegramUsername, telegramId });
-            
-            // Validate input
-            if (!telegramUsername) {
-                nodes.authError.textContent = "Please enter your Telegram username.";
-                return;
-            }
-            
-            // Use Telegram ID if available, otherwise generate based on username
-            const uid = telegramId ? `telegram_${telegramId}` : `telegram_${telegramUsername}`;
-            console.log("Generated UID:", uid);
-            
-            // Get user data from database
-            console.log("Fetching user data from Firebase with UID:", uid);
-            const userRef = ref(db, `users/${uid}`);
-            const userSnapshot = await get(userRef);
-            console.log("User snapshot exists:", userSnapshot.exists());
-            
-            if (userSnapshot.exists()) {
-                // User exists, update last login time
-                const userData = userSnapshot.val();
-                console.log("User data retrieved from Firebase:", userData);
-                
-                // Ensure user has a referral code
-                if (!userData.referralCode) {
-                    userData.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-                    console.log("Generated new referral code for existing user:", userData.referralCode);
-                    await update(userRef, { referralCode: userData.referralCode });
-                }
-                
-                // Ensure user has a joinDate
-                if (!userData.joinDate) {
-                    userData.joinDate = Date.now();
-                    await update(userRef, { joinDate: userData.joinDate });
-                }
-                
-                // Check if user was referred but hasn't received referral bonus yet
-                if (userData.referredBy && (userData.balance === 0 || userData.transactions.length === 0)) {
-                    // Give 20 GREEN coins for using referral code
-                    userData.balance = 20.000000;
-                    userData.transactions = [`Received 20 GREEN coins for using referral code`];
-                    // Update user record with referral bonus
-                    await update(userRef, { 
-                        balance: userData.balance,
-                        transactions: userData.transactions
-                    });
-                    
-                    // Give referral bonus to referrer
-                    giveReferralBonus(userData.referredBy);
-                }
-                
-                // Update user data with Telegram information
-                userData.telegramUsername = telegramUsername;
-                userData.lastLogin = Date.now();
-                
-                await update(userRef, {
-                    lastLogin: Date.now(),
-                    telegramUsername: telegramUsername // Update username in case it changed
-                });
-                console.log("Setting currentUser with Telegram data:", userData);
-                currentUser = userData;
-                showApp();
-            } else {
-                // User doesn't exist, create new user
-                // Check if referral code was used
-                let referredBy = null;
-                let referrerId = null;
-                
-                const referralCode = localStorage.getItem('referralCode') || null;
-                if (referralCode) {
-                    // Find the user who owns this referral code
-                    const usersRef = ref(db, 'users');
-                    const usersSnapshot = await get(usersRef);
-                    
-                    if (usersSnapshot.exists()) {
-                        const usersData = usersSnapshot.val();
-                        for (const [userId, userData] of Object.entries(usersData)) {
-                            if (userData.referralCode === referralCode) {
-                                referredBy = userId;
-                                referrerId = userId;
-                                break;
-                            }
-                        }
-                    }
-                }
-                
-                const userReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-                console.log("Generated referral code for new Telegram user:", userReferralCode);
-                
-                const newUserData = {
-                    uid: uid,
-                    telegramId: telegramId,
-                    telegramUsername: telegramUsername,
-                    username: telegramUsername,
-                    balance: 0.000000,
-                    todayMined: 0.000000,
-                    totalMined: 0.000000,
-                    level: 0,
-                    xp: 0,
-                    joinDate: Date.now(),
-                    lastLogin: Date.now(),
-                    transactions: [],
-                    miningStartTime: null,
-                    kycStatus: "Not Verified",
-                    referralCode: userReferralCode,
-                    referredBy: referredBy || null,
-                    dailyQuests: {
-                        date: new Date().toISOString().split('T')[0],
-                        mineFor30Minutes: false,
-                        shareOnSocial: false,
-                        referFriend: false,
-                        completeKYC: false
-                    }
-                };
-                
-                // If user was referred, give them 20 GREEN coins
-                if (referredBy) {
-                    newUserData.balance = 20.000000;
-                    newUserData.transactions = [`Received 20 GREEN coins for using referral code`];
-                }
-                
-                // Ensure telegramUsername is properly set
-                newUserData.telegramUsername = telegramUsername;
-                
-                await set(userRef, newUserData);
-                
-                // Give referral bonus to referrer if applicable
-                if (referrerId) {
-                    await giveReferralBonus(referrerId);
-                }
-                
-                console.log("Setting currentUser with new Telegram user data:", newUserData);
-                currentUser = newUserData;
-                showApp();
-            }
-        } catch (error) {
-            console.error("Telegram login error:", error);
-            nodes.authError.textContent = `Login failed: ${error.message || 'Unknown error'}`;
+      try {
+        console.log("Login with Telegram called with:", { telegramUsername, telegramId });
+        
+        // Validate input
+        if (!telegramUsername) {
+          nodes.authError.textContent = "Please enter your Telegram username.";
+          return;
         }
+        
+        // 🩵 Fix 2: UID generation ঠিক করা
+        const safeUsername = (telegramUsername || '').replace(/@/g, '').trim().toLowerCase();
+        const uid = telegramId ? `telegram_${telegramId}` : `telegram_${safeUsername || 'unknown'}`;
+        console.log("Generated UID:", uid);
+        
+        // Get user data from database
+        console.log("Fetching user data from Firebase with UID:", uid);
+        const userRef = ref(db, `users/${uid}`);
+        const userSnapshot = await get(userRef);
+        console.log("User snapshot exists:", userSnapshot.exists());
+        
+        if (userSnapshot.exists()) {
+          // User exists, update last login time
+          const userData = userSnapshot.val();
+          console.log("User data retrieved from Firebase:", userData);
+          
+          // Ensure user has a referral code
+          if (!userData.referralCode) {
+            userData.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            console.log("Generated new referral code for existing user:", userData.referralCode);
+            await update(userRef, { referralCode: userData.referralCode });
+          }
+          
+          // Ensure user has a joinDate
+          if (!userData.joinDate) {
+            userData.joinDate = Date.now();
+            await update(userRef, { joinDate: userData.joinDate });
+          }
+          
+          // Check if user was referred but hasn't received referral bonus yet
+          if (userData.referredBy && (userData.balance === 0 || userData.transactions.length === 0)) {
+            // Give 20 GREEN coins for using referral code
+            userData.balance = 20.000000;
+            userData.transactions = [`Received 20 GREEN coins for using referral code`];
+            // Update user record with referral bonus
+            await update(userRef, { 
+              balance: userData.balance,
+              transactions: userData.transactions
+            });
+            
+            // Give referral bonus to referrer
+            giveReferralBonus(userData.referredBy);
+          }
+          
+          // Update user data with Telegram information
+          userData.telegramUsername = telegramUsername;
+          userData.lastLogin = Date.now();
+          
+          await update(userRef, {
+            lastLogin: Date.now(),
+            telegramUsername: telegramUsername // Update username in case it changed
+          });
+          console.log("Setting currentUser with Telegram data:", userData);
+          currentUser = userData;
+          showApp();
+        } else {
+          // User doesn't exist, create new user
+          // Check if referral code was used
+          let referredBy = null;
+          let referrerId = null;
+          
+          const referralCode = localStorage.getItem('referralCode') || null;
+          if (referralCode) {
+            // Find the user who owns this referral code
+            const usersRef = ref(db, 'users');
+            const usersSnapshot = await get(usersRef);
+            
+            if (usersSnapshot.exists()) {
+              const usersData = usersSnapshot.val();
+              for (const [userId, userData] of Object.entries(usersData)) {
+                if (userData.referralCode === referralCode) {
+                  referredBy = userId;
+                  referrerId = userId;
+                  break;
+                }
+              }
+            }
+          }
+          
+          const userReferralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+          console.log("Generated referral code for new Telegram user:", userReferralCode);
+          
+          const newUserData = {
+            uid: uid,
+            telegramId: telegramId,
+            telegramUsername: telegramUsername,
+            username: telegramUsername,
+            balance: 0.000000,
+            todayMined: 0.000000,
+            totalMined: 0.000000,
+            level: 0,
+            xp: 0,
+            joinDate: Date.now(),
+            lastLogin: Date.now(),
+            transactions: [],
+            miningStartTime: null,
+            kycStatus: "Not Verified",
+            referralCode: userReferralCode,
+            referredBy: referredBy || null,
+            dailyQuests: {
+              date: new Date().toISOString().split('T')[0],
+              mineFor30Minutes: false,
+              shareOnSocial: false,
+              referFriend: false,
+              completeKYC: false
+            }
+          };
+          
+          // If user was referred, give them 20 GREEN coins
+          if (referredBy) {
+            newUserData.balance = 20.000000;
+            newUserData.transactions = [`Received 20 GREEN coins for using referral code`];
+          }
+          
+          // Ensure telegramUsername is properly set
+          newUserData.telegramUsername = telegramUsername;
+          
+          await set(userRef, newUserData);
+          
+          // Give referral bonus to referrer if applicable
+          if (referrerId) {
+            await giveReferralBonus(referrerId);
+          }
+          
+          console.log("Setting currentUser with new Telegram user data:", newUserData);
+          currentUser = newUserData;
+          showApp();
+        }
+      } catch (error) {
+        console.error("Telegram login error:", error);
+        nodes.authError.textContent = `Login failed: ${error.message || 'Unknown error'}`;
+      }
     }
-    
 
-    
-
-    
-
-    
-
-    
-
-    
     function calculateEarnings(duration) {
         const earningsPerSecond = 0.01; // 1 coin per 100 seconds
         return (duration / 1000) * earningsPerSecond;
